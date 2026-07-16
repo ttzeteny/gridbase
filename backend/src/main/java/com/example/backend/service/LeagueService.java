@@ -1,5 +1,6 @@
 package com.example.backend.service;
 
+import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.model.League;
 import com.example.backend.model.LeagueMember;
 import com.example.backend.model.MemberStatus;
@@ -26,7 +27,15 @@ public class LeagueService {
 
     public League getLeagueById(Long id) {
         return leagueRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Liga nem található!"));
+                .orElseThrow(() -> new ResourceNotFoundException("League not found"));
+    }
+
+    public League getPublicLeagueById(Long id) {
+        League league = getLeagueById(id);
+        if (!league.isPublic()) {
+            throw new ResourceNotFoundException("League not found");
+        }
+        return league;
     }
 
     @Transactional

@@ -15,6 +15,7 @@ public class LeagueResponse {
     private String ownerUsername;
     private String discordUrl;
     private String contactEmail;
+    private String joinInstructions;
 
     public static LeagueResponse fromEntity(League league) {
         return LeagueResponse.builder()
@@ -26,6 +27,7 @@ public class LeagueResponse {
                 .ownerUsername(league.getOwner().getUsername())
                 .discordUrl(league.getDiscordUrl())
                 .contactEmail(league.getContactEmail())
+                .joinInstructions(league.getJoinInstructions())
                 .build();
     }
 }
