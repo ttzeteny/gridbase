@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Footer } from '../components/layout/Footer'
-import { Navbar } from '../components/layout/Navbar'
-import { LeagueTypeBadge } from '../components/ui/LeagueTypeBadge'
+import { PageShell } from '../components/ui/PageShell'
+import { SectionHeader } from '../components/ui/SectionHeader'
+import { TypeFilter } from '../components/ui/TypeFilter'
+import { LeagueCover } from '../components/ui/LeagueCover'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../services/apiClient'
 import { getPublicLeagues, joinLeague, type League } from '../services/leagueService'
@@ -13,6 +14,8 @@ export function LeaguesPage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [leagues, setLeagues] = useState<League[]>([])
+  const [filter, setFilter] = useState('ALL')
+  const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [joiningId, setJoiningId] = useState<number | null>(null)
@@ -25,27 +28,30 @@ export function LeaguesPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return leagues.filter((l) => {
+      if (filter !== 'ALL' && l.type !== filter) return false
+      if (q && !l.name.toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [leagues, filter, search])
+
   async function handleJoin(leagueId: number) {
     if (!isAuthenticated) {
       navigate('/login', { state: { from: '/leagues' } })
       return
     }
-
     if (joiningId !== null) return
-
     setJoiningId(leagueId)
     setJoinFeedback((prev) => {
       const next = { ...prev }
       delete next[leagueId]
       return next
     })
-
     try {
       const message = await joinLeague(leagueId)
-      setJoinFeedback((prev) => ({
-        ...prev,
-        [leagueId]: { type: 'success', message },
-      }))
+      setJoinFeedback((prev) => ({ ...prev, [leagueId]: { type: 'success', message } }))
     } catch (err) {
       setJoinFeedback((prev) => ({
         ...prev,
@@ -60,96 +66,90 @@ export function LeaguesPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
+    <PageShell wide>
+      <SectionHeader
+        label="Discover"
+        title="Public leagues"
+        description="Open grids looking for drivers."
+        action={
+          isAuthenticated ? (
+            <Link to="/leagues/new" className="btn-primary">
+              Create league
+            </Link>
+          ) : undefined
+        }
+      />
 
-      <main className="flex-1 px-5 py-12">
-        <div className="mx-auto max-w-5xl">
-          <div>
-            <h1 className="text-2xl font-semibold text-gb-text">Public leagues</h1>
-            <p className="mt-1 text-sm text-gb-muted">
-              Sim leagues, karting groups, and track day communities open to new members.
-            </p>
-          </div>
+      <div className="mb-6">
+        <label className="mb-1.5 block text-sm text-gb-muted" htmlFor="league-search">
+          Search by name
+        </label>
+        <input
+          id="league-search"
+          className="input-field max-w-md"
+          placeholder="League name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
 
-          {loading && (
-            <p className="mt-10 text-sm text-gb-muted">Loading leagues...</p>
+      <TypeFilter value={filter} onChange={setFilter} />
+
+      {loading && <p className="mt-10 text-sm text-gb-muted">Loading leagues...</p>}
+      {error && (
+        <div className="mt-10 rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm">
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && filtered.length === 0 && (
+        <div className="mt-10 border border-dashed border-gb-border px-5 py-12 text-center">
+          <p className="text-gb-muted">No leagues match your filters.</p>
+          {isAuthenticated && (
+            <Link to="/leagues/new" className="mt-3 inline-block text-gb-accent hover:text-gb-accent-hover">
+              Create the first one
+            </Link>
           )}
+        </div>
+      )}
 
-          {error && (
-            <div className="mt-10 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-
-          {!loading && !error && leagues.length === 0 && (
-            <div className="mt-10 card text-center">
-              <p className="text-gb-muted">No public leagues yet.</p>
-              <p className="mt-2 text-sm text-gb-muted">
-                {isAuthenticated ? (
-                  <>Check back soon — league creation is coming in the next release.</>
-                ) : (
-                  <>
-                    <Link to="/register" className="text-gb-accent hover:text-gb-accent-hover">
-                      Sign up
-                    </Link>{' '}
-                    to be ready when groups go live.
-                  </>
-                )}
-              </p>
-            </div>
-          )}
-
-          <ul className="mt-8 space-y-3">
-            {leagues.map((league) => {
-              const feedback = joinFeedback[league.id]
-              const isJoining = joiningId === league.id
-
-              return (
-                <li key={league.id} className="card flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-medium text-gb-text">{league.name}</h2>
-                      <LeagueTypeBadge type={league.type} />
-                    </div>
-                    {league.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-gb-muted">
-                        {league.description}
-                      </p>
-                    )}
-                    <p className="mt-2 text-xs text-gb-muted">
-                      Organiser: {league.ownerUsername}
-                    </p>
-                    {feedback && (
-                      <p
-                        className={`mt-3 text-sm ${
-                          feedback.type === 'success' ? 'text-emerald-400' : 'text-red-400'
-                        }`}
-                      >
-                        {feedback.message}
-                      </p>
-                    )}
-                  </div>
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((league) => {
+          const feedback = joinFeedback[league.id]
+          const isJoining = joiningId === league.id
+          return (
+            <li key={league.id}>
+              <LeagueCover
+                league={league}
+                to={`/leagues/${league.id}`}
+                action={
                   <button
                     type="button"
                     onClick={() => handleJoin(league.id)}
                     disabled={isJoining || joiningId !== null}
-                    className="btn-secondary shrink-0 disabled:opacity-50"
+                    className="btn-primary w-full opacity-100"
                   >
                     {isJoining
                       ? 'Sending...'
                       : isAuthenticated
-                        ? 'Apply to join'
-                        : 'Log in to apply'}
+                        ? 'Apply'
+                        : 'Log in'}
                   </button>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+                }
+              />
+              {feedback && (
+                <p
+                  className={`mt-2 text-sm ${
+                    feedback.type === 'success' ? 'text-gb-accent' : 'text-gb-signal'
+                  }`}
+                >
+                  {feedback.message}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </PageShell>
   )
 }

@@ -13,6 +13,7 @@ import {
   clearAuth,
   getStoredUser,
   getToken,
+  setStoredUser,
   type StoredUser,
 } from '../utils/tokenStorage'
 
@@ -24,6 +25,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (username: string, email: string, password: string) => Promise<void>
   logout: () => void
+  refreshUser: () => Promise<void>
+  setUser: (user: StoredUser) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -117,6 +120,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate('/login', { replace: true })
   }, [navigate])
 
+  const refreshUser = useCallback(async () => {
+    const me = await authService.getMe()
+    setUser(me)
+    setStoredUser(me)
+  }, [])
+
+  const updateUser = useCallback((next: StoredUser) => {
+    setUser(next)
+    setStoredUser(next)
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
@@ -126,8 +140,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      refreshUser,
+      setUser: updateUser,
     }),
-    [user, token, isLoading, login, register, logout],
+    [user, token, isLoading, login, register, logout, refreshUser, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

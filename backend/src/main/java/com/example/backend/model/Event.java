@@ -2,23 +2,22 @@ package com.example.backend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "races")
+@Table(name = "events")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Race {
+public class Event {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
-    private String roundName;
+    private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "season_id", nullable = false)
@@ -28,6 +27,6 @@ public class Race {
     @JoinColumn(name = "track_id", nullable = false)
     private Track track;
 
-    @Column(name = "race_date")
-    private LocalDateTime raceDate;
+    @Column(columnDefinition = "TEXT")
+    private String notes;
 }

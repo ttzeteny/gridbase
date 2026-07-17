@@ -16,8 +16,14 @@ public class LeagueCreateRequest {
     @NotNull(message = "League type is required")
     private LeagueType type;
 
+    /** Required when type is CUSTOM. */
+    private String customTypeLabel;
+
     private boolean isPublic = true;
     private String discordUrl;
     private String contactEmail;
     private String joinInstructions;
+
+    /** When false, owner is admin/organiser only and not on the driver grid. */
+    private boolean ownerIsDriver = true;
 }

@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "tracks")
+@Table(name = "tracks", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"name", "platform"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,4 +24,13 @@ public class Track {
     private String location;
 
     private Integer lengthInMeters;
+
+    /** Platform code matching league types, e.g. IRACING, ACC, MULTI. */
+    @Column(length = 32)
+    private String platform;
+
+    /** Default false so Hibernate can add the column on tables that already have rows. */
+    @Column(name = "is_catalog", nullable = false, columnDefinition = "boolean not null default false")
+    @Builder.Default
+    private boolean isCatalog = false;
 }

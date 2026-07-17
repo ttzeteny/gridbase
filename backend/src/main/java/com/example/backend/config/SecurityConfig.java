@@ -3,6 +3,7 @@ package com.example.backend.config;
 import com.example.backend.security.JwtAccessDeniedHandler;
 import com.example.backend.security.JwtAuthenticationEntryPoint;
 import com.example.backend.security.JwtAuthenticationFilter;
+import com.example.backend.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,15 +16,18 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
-public class SecurityConfig {
+public class SecurityConfig implements WebMvcConfigurer {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
     private final JwtAccessDeniedHandler accessDeniedHandler;
+    private final FileStorageService fileStorageService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -35,8 +39,15 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/leagues").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/leagues/mine").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/leagues/*/members").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/leagues/*/seasons").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/leagues/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/seasons/*/events").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/events/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/tracks").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -46,5 +57,12 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = fileStorageService.getRootLocation().toUri().toString();
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations(location.endsWith("/") ? location : location + "/");
     }
 }

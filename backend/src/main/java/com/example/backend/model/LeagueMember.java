@@ -20,18 +20,26 @@ public class LeagueMember {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "league_id", nullable = false)
     private League league;
 
+    @Column(name = "display_name")
+    private String displayName;
+
+    private String nationality;
+
     @Column(name = "is_admin", nullable = false)
     private boolean isAdmin = false;
 
     @Column(name = "is_driver", nullable = false)
     private boolean isDriver = true;
+
+    @Column(name = "is_guest", nullable = false)
+    private boolean isGuest = false;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -43,5 +51,32 @@ public class LeagueMember {
     @PrePersist
     protected void onJoin() {
         joinedAt = LocalDateTime.now();
+    }
+
+    public String resolveDisplayName() {
+        if (displayName != null && !displayName.isBlank()) {
+            return displayName;
+        }
+        if (user != null) {
+            return user.getUsername();
+        }
+        return "Unknown";
+    }
+
+    public String resolveAvatarUrl() {
+        if (user != null) {
+            return user.getAvatarUrl();
+        }
+        return null;
+    }
+
+    public String resolveNationality() {
+        if (nationality != null && !nationality.isBlank()) {
+            return nationality;
+        }
+        if (user != null) {
+            return user.getNationality();
+        }
+        return null;
     }
 }

@@ -5,6 +5,8 @@ export interface StoredUser {
   id: number
   username: string
   email: string
+  avatarUrl?: string | null
+  nationality?: string | null
   createdAt?: string
 }
 

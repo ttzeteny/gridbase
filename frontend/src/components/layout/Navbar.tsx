@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { Logo } from './Logo'
 import { ProfileMenu } from './ProfileMenu'
@@ -7,18 +7,18 @@ export function Navbar() {
   const { isAuthenticated } = useAuth()
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm transition-colors ${
+    `font-display text-sm font-semibold uppercase tracking-wider transition ${
       isActive ? 'text-gb-accent' : 'text-gb-muted hover:text-gb-text'
     }`
 
   return (
-    <header className="border-b border-gb-border bg-gb-surface/70 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
+    <header className="border-b border-gb-border bg-gb-bg">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
         <Logo />
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-6">
           <NavLink to="/leagues" className={linkClass}>
-            Leagues
+            Discover
           </NavLink>
 
           {isAuthenticated ? (
@@ -26,16 +26,19 @@ export function Navbar() {
               <NavLink to="/dashboard" className={linkClass}>
                 Dashboard
               </NavLink>
+              <NavLink to="/messages" className={linkClass}>
+                Messages
+              </NavLink>
               <ProfileMenu />
             </>
           ) : (
             <>
-              <NavLink to="/login" className={linkClass}>
+              <NavLink to="/register" className={linkClass}>
+                Sign up
+              </NavLink>
+              <NavLink to="/login" className="btn-primary py-2">
                 Log in
               </NavLink>
-              <Link to="/register" className="btn-primary px-3 py-1.5">
-                Sign up
-              </Link>
             </>
           )}
         </div>

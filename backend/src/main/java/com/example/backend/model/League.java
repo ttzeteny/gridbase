@@ -28,6 +28,10 @@ public class League {
     @Column(nullable = false)
     private LeagueType type;
 
+    /** Free-text label when type is CUSTOM. */
+    @Column(name = "custom_type_label")
+    private String customTypeLabel;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -43,6 +47,9 @@ public class League {
 
     @Column(columnDefinition = "TEXT", name = "join_instructions")
     private String joinInstructions;
+
+    @Column(name = "image_url")
+    private String imageUrl;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

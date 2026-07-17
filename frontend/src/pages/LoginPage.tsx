@@ -13,8 +13,11 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const search = new URLSearchParams(location.search)
+  const sessionExpired = search.get('reason') === 'session'
+  const fromQuery = search.get('from')
   const redirectTo =
-    (location.state as { from?: string } | null)?.from ?? '/dashboard'
+    (location.state as { from?: string } | null)?.from ?? fromQuery ?? '/dashboard'
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -39,41 +42,53 @@ export function LoginPage() {
     <div className="min-h-screen">
       <Navbar />
       <div className="mx-auto flex max-w-md flex-col px-5 py-16">
-        <h1 className="text-2xl font-semibold text-gb-text">Log in</h1>
+        <p className="section-label">Account</p>
+        <h1 className="mt-2 font-display text-4xl font-bold uppercase tracking-wide text-gb-text">
+          Log in
+        </h1>
         <p className="mt-2 text-sm text-gb-muted">
           Access your leagues and manage your groups.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4 panel-paper p-6 sm:p-8">
+          {sessionExpired && !error && (
+            <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm text-gb-ink">
+              Your session expired. Please sign in again.
+            </div>
+          )}
           {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm text-gb-ink">
               {error}
             </div>
           )}
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-muted">Email</span>
+            <span className="mb-1 block text-sm text-gb-ink/60">Email</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input-field"
+              className="w-full rounded-sm border border-gb-ink/20 bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-muted">Password</span>
+            <span className="mb-1 block text-sm text-gb-ink/60">Password</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="input-field"
+              className="w-full rounded-sm border border-gb-ink/20 bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent"
             />
           </label>
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-sm bg-gb-ink px-5 py-2.5 text-sm font-medium text-gb-paper transition hover:bg-gb-ink/90 disabled:opacity-50"
+          >
             {isSubmitting ? 'Logging in...' : 'Log in'}
           </button>
         </form>

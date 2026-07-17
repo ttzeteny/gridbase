@@ -50,12 +50,12 @@ export function ProfileMenu() {
         aria-haspopup="menu"
         aria-label="Account menu"
       >
-        <UserAvatar name={user.username} size="sm" />
+        <UserAvatar name={user.username} imageUrl={user.avatarUrl} size="sm" />
       </button>
 
       <div
         role="menu"
-        className={`absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-lg border border-gb-border bg-gb-surface py-1 shadow-xl shadow-black/40 transition-all duration-200 ${
+        className={`absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-sm border border-gb-border bg-gb-surface py-1 transition-all duration-200 ${
           open
             ? 'pointer-events-auto scale-100 opacity-100'
             : 'pointer-events-none scale-95 opacity-0'
@@ -65,7 +65,7 @@ export function ProfileMenu() {
           type="button"
           role="menuitem"
           onClick={handleProfile}
-          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-text transition hover:bg-gb-border/40"
+          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-text transition hover:bg-gb-elevated"
         >
           Profile
         </button>
@@ -73,7 +73,7 @@ export function ProfileMenu() {
           type="button"
           role="menuitem"
           onClick={handleLogout}
-          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-muted transition hover:bg-gb-border/40 hover:text-gb-text"
+          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-muted transition hover:bg-gb-elevated hover:text-gb-text"
         >
           Log out
         </button>

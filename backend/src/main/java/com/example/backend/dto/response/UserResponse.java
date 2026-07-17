@@ -12,6 +12,8 @@ public class UserResponse {
     private Long id;
     private String username;
     private String email;
+    private String avatarUrl;
+    private String nationality;
     private LocalDateTime createdAt;
 
     public static UserResponse fromEntity(User user) {
@@ -19,6 +21,8 @@ public class UserResponse {
                 .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
+                .avatarUrl(user.getAvatarUrl())
+                .nationality(user.getNationality())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

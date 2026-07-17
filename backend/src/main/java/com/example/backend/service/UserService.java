@@ -1,6 +1,7 @@
 package com.example.backend.service;
 
 import com.example.backend.dto.request.UserRegisterRequest;
+import com.example.backend.dto.request.UserUpdateRequest;
 import com.example.backend.exception.EmailAlreadyInUseException;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.exception.UsernameAlreadyInUseException;
@@ -9,6 +10,8 @@ import com.example.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -18,6 +21,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FileStorageService fileStorageService;
 
     public User createUser(UserRegisterRequest request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -48,5 +52,33 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public List<User> searchUsers(String query) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        String q = query.trim();
+        return userRepository.findByUsernameContainingIgnoreCaseOrEmailContainingIgnoreCase(q, q)
+                .stream()
+                .limit(20)
+                .toList();
+    }
+
+    @Transactional
+    public User updateProfile(Long userId, UserUpdateRequest request) {
+        User user = getUserById(userId);
+        if (request.getNationality() != null) {
+            user.setNationality(request.getNationality().isBlank() ? null : request.getNationality().trim());
+        }
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public User updateAvatar(Long userId, MultipartFile file) {
+        User user = getUserById(userId);
+        String url = fileStorageService.storeAvatar(file);
+        user.setAvatarUrl(url);
+        return userRepository.save(user);
     }
 }

@@ -41,66 +41,96 @@ export function RegisterPage() {
     }
   }
 
+  const fieldClass = (hasError: boolean) =>
+    `w-full rounded-sm border bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent ${
+      hasError ? 'border-gb-signal' : 'border-gb-ink/20'
+    }`
+
   return (
     <div className="min-h-screen">
       <Navbar />
       <div className="mx-auto flex max-w-md flex-col px-5 py-16">
-        <h1 className="text-2xl font-semibold text-gb-text">Create account</h1>
+        <p className="section-label">Account</p>
+        <h1 className="mt-2 font-display text-4xl font-bold uppercase tracking-wide text-gb-text">
+          Create account
+        </h1>
         <p className="mt-2 text-sm text-gb-muted">
-          For organisers and participants — sim racing, karting, or track days.
+          For organisers and drivers — sim, karting, or track days.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4 panel-paper p-6 sm:p-8">
           {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm text-gb-ink">
               {error}
             </div>
           )}
 
-          <Field label="Username" error={fieldErrors.username}>
+          <label className="block">
+            <span className="mb-1 block text-sm text-gb-ink/60">Username</span>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
               minLength={3}
-              className={inputClass(!!fieldErrors.username)}
+              className={fieldClass(!!fieldErrors.username)}
             />
-          </Field>
+            {fieldErrors.username && (
+              <span className="mt-1 block text-xs text-gb-signal">{fieldErrors.username}</span>
+            )}
+          </label>
 
-          <Field label="Email" error={fieldErrors.email}>
+          <label className="block">
+            <span className="mb-1 block text-sm text-gb-ink/60">Email</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className={inputClass(!!fieldErrors.email)}
+              className={fieldClass(!!fieldErrors.email)}
             />
-          </Field>
+            {fieldErrors.email && (
+              <span className="mt-1 block text-xs text-gb-signal">{fieldErrors.email}</span>
+            )}
+          </label>
 
-          <Field label="Password" error={fieldErrors.password}>
+          <label className="block">
+            <span className="mb-1 block text-sm text-gb-ink/60">Password</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              className={inputClass(!!fieldErrors.password)}
+              className={fieldClass(!!fieldErrors.password)}
             />
-          </Field>
+            {fieldErrors.password && (
+              <span className="mt-1 block text-xs text-gb-signal">{fieldErrors.password}</span>
+            )}
+          </label>
 
-          <Field label="Confirm password" error={fieldErrors.confirmPassword}>
+          <label className="block">
+            <span className="mb-1 block text-sm text-gb-ink/60">Confirm password</span>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               minLength={8}
-              className={inputClass(!!fieldErrors.confirmPassword)}
+              className={fieldClass(!!fieldErrors.confirmPassword)}
             />
-          </Field>
+            {fieldErrors.confirmPassword && (
+              <span className="mt-1 block text-xs text-gb-signal">
+                {fieldErrors.confirmPassword}
+              </span>
+            )}
+          </label>
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-sm bg-gb-ink px-5 py-2.5 text-sm font-medium text-gb-paper transition hover:bg-gb-ink/90 disabled:opacity-50"
+          >
             {isSubmitting ? 'Creating account...' : 'Sign up'}
           </button>
         </form>
@@ -114,26 +144,4 @@ export function RegisterPage() {
       </div>
     </div>
   )
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string
-  error?: string
-  children: React.ReactNode
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm text-gb-muted">{label}</span>
-      {children}
-      {error && <span className="mt-1 block text-xs text-red-400">{error}</span>}
-    </label>
-  )
-}
-
-function inputClass(hasError: boolean) {
-  return `input-field ${hasError ? 'border-red-500/50' : ''}`
 }

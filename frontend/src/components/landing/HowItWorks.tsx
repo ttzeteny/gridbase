@@ -2,30 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 
 const steps = [
   {
-    number: '01',
-    title: 'Sign up',
-    description: 'Create a free account as an organiser or participant',
+    title: 'Create or join',
+    body: 'Stand up a league in minutes, or apply to an open grid.',
   },
   {
-    number: '02',
-    title: 'Browse leagues',
-    description: 'Explore public sim, karting, and track day groups open to new members.',
+    title: 'Fill the roster',
+    body: 'Approve applicants, invite drivers, or add guests for a single session.',
   },
   {
-    number: '03',
-    title: 'Apply to join',
-    description: 'Send a join request and get on the roster once the organiser approves.',
+    title: 'Run the weekend',
+    body: 'Schedule practice, quali, and races then upload results to the board.',
   },
 ]
 
 export function HowItWorks() {
-  const sectionRef = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const node = sectionRef.current
-    if (!node) return
-
+    const el = ref.current
+    if (!el) return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -35,59 +31,41 @@ export function HowItWorks() {
       },
       { threshold: 0.2 },
     )
-
-    observer.observe(node)
+    observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
   return (
-    <section ref={sectionRef} className="border-t border-gb-border px-5 py-20 sm:py-24">
-      <div className="mx-auto max-w-5xl">
-        <div
-          className={`max-w-xl transition-all duration-700 ${
-            visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-          }`}
-        >
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-gb-accent">
-            How it works
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-gb-text sm:text-3xl">
-            From sign-up to starting grid
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-gb-muted sm:text-base">
-            Three steps to find your group and get on track.
-          </p>
-        </div>
-
-        <div className="relative mt-14 grid gap-6 sm:grid-cols-3 sm:gap-8">
+    <section ref={ref} className="py-16 sm:py-20">
+      <p className="section-label">How it works</p>
+      <h2 className="mt-2 font-display text-3xl font-semibold uppercase tracking-wide text-gb-text sm:text-4xl">
+        From paddock to podium
+      </h2>
+      <div
+        className={`mt-10 grid gap-0 border border-gb-border sm:grid-cols-3 ${
+          visible ? 'opacity-100' : 'opacity-0'
+        } transition-opacity duration-700`}
+      >
+        {steps.map((step, i) => (
           <div
-            aria-hidden="true"
-            className={`absolute top-12 hidden h-px bg-gradient-to-r from-transparent via-gb-accent/50 to-transparent transition-all duration-1000 sm:block sm:w-full ${
-              visible ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
-            }`}
-            style={{ transformOrigin: 'left center' }}
-          />
-
-          {steps.map((step, index) => (
-            <article
-              key={step.number}
-              className={`group relative card transition-all duration-700 hover:border-gb-accent/30 hover:bg-gb-surface/80 ${
-                visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-              }`}
-              style={{ transitionDelay: visible ? `${200 + index * 150}ms` : '0ms' }}
-            >
-              <div className="mb-5 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gb-accent/30 bg-gb-accent/10 font-mono text-sm text-gb-accent transition-transform duration-300 group-hover:scale-110">
-                  {step.number}
-                </span>
-                <span className="h-px flex-1 bg-gb-border transition-colors duration-300 group-hover:bg-gb-accent/40 sm:hidden" />
-              </div>
-              <h3 className="text-lg font-medium text-gb-text">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gb-muted">{step.description}</p>
-              <div className="absolute -inset-px rounded-lg bg-gradient-to-b from-gb-accent/0 to-gb-accent/0 opacity-0 transition-opacity duration-300 group-hover:from-gb-accent/5 group-hover:to-transparent group-hover:opacity-100" />
-            </article>
-          ))}
-        </div>
+            key={step.title}
+            className="border-gb-border px-6 py-8 sm:border-r sm:last:border-r-0"
+            style={{
+              transitionDelay: visible ? `${i * 120}ms` : '0ms',
+              transform: visible ? 'translateY(0)' : 'translateY(12px)',
+              transition: 'opacity 0.5s ease, transform 0.5s ease',
+              opacity: visible ? 1 : 0,
+            }}
+          >
+            <span className="font-display text-4xl font-bold text-gb-accent/40">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 className="mt-4 font-display text-xl font-semibold uppercase tracking-wide text-gb-text">
+              {step.title}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-gb-muted">{step.body}</p>
+          </div>
+        ))}
       </div>
     </section>
   )

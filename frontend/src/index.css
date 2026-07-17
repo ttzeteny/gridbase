@@ -1,27 +1,52 @@
 @import 'tailwindcss';
+@import 'flag-icons/css/flag-icons.min.css';
+
+/* Ensure flags render at a readable size next to names */
+.fi {
+  width: 1.25em;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* Do not use fi-sm / fi-lg — those are country codes in flag-icons (e.g. San Marino). */
+.flag-sm {
+  width: 1.1em;
+  font-size: 0.95rem;
+}
+
+.flag-lg {
+  width: 1.75em;
+  font-size: 1.25rem;
+}
 
 @theme {
-  --color-gb-bg: #0e0e10;
-  --color-gb-surface: #18181b;
-  --color-gb-border: #2a2a30;
-  --color-gb-text: #f4f4f5;
-  --color-gb-muted: #a1a1aa;
-  --color-gb-accent: #dc2626;
-  --color-gb-accent-hover: #ef4444;
+  --color-gb-bg: #121214;
+  --color-gb-surface: #1a1a1e;
+  --color-gb-elevated: #222228;
+  --color-gb-border: #2e2e36;
+  --color-gb-text: #f2efe8;
+  --color-gb-muted: #9a968c;
+  --color-gb-paper: #f2efe8;
+  --color-gb-ink: #161618;
+  --color-gb-accent: #e8a317;
+  --color-gb-accent-hover: #f0b83a;
+  --color-gb-signal: #c45c26;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-sans: 'Sora', sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--color-gb-bg);
   background-image:
     repeating-linear-gradient(
-      -45deg,
+      180deg,
       transparent,
-      transparent 40px,
-      rgba(63, 63, 70, 0.04) 40px,
-      rgba(63, 63, 70, 0.04) 41px
+      transparent 47px,
+      rgba(232, 163, 23, 0.035) 47px,
+      rgba(232, 163, 23, 0.035) 48px
     );
   color: var(--color-gb-text);
   -webkit-font-smoothing: antialiased;
@@ -32,40 +57,52 @@ body {
 }
 
 @layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
   .btn-primary {
-    @apply rounded-md bg-gb-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-gb-accent-hover;
+    @apply inline-flex items-center justify-center rounded-sm bg-gb-accent px-5 py-2.5 text-sm font-medium text-gb-ink transition hover:bg-gb-accent-hover;
   }
 
   .btn-secondary {
-    @apply rounded-md border border-gb-border bg-gb-surface/60 px-5 py-2.5 text-sm font-medium text-gb-text transition hover:border-gb-muted hover:bg-gb-surface;
+    @apply inline-flex items-center justify-center rounded-sm border border-gb-border bg-transparent px-5 py-2.5 text-sm font-medium text-gb-text transition hover:border-gb-accent hover:text-gb-accent;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-sm px-3 py-2 text-sm font-medium text-gb-muted transition hover:text-gb-text;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-sm bg-gb-signal px-5 py-2.5 text-sm font-medium text-gb-paper transition hover:brightness-110;
+  }
+
+  .btn-danger-outline {
+    @apply inline-flex items-center justify-center rounded-sm border border-gb-signal/50 bg-transparent px-3 py-1.5 text-sm font-medium text-gb-signal transition hover:bg-gb-signal/10;
   }
 
   .input-field {
-    @apply w-full rounded-md border border-gb-border bg-gb-surface/80 px-3 py-2.5 text-gb-text outline-none transition focus:border-gb-accent focus:ring-1 focus:ring-gb-accent/40;
+    @apply w-full rounded-sm border border-gb-border bg-gb-elevated px-3 py-2.5 text-sm text-gb-text outline-none transition placeholder:text-gb-muted/70 focus:border-gb-accent;
   }
 
   .card {
-    @apply rounded-lg border border-gb-border bg-gb-surface/50 p-5 backdrop-blur-sm;
+    @apply rounded-sm border border-gb-border bg-gb-surface p-5;
   }
-}
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+  .panel-paper {
+    @apply rounded-sm bg-gb-paper text-gb-ink;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out both;
+  .section-label {
+    @apply font-display text-xs font-semibold uppercase tracking-[0.2em] text-gb-accent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

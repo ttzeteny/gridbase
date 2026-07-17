@@ -1,0 +1,34 @@
+import { apiClient } from './apiClient'
+import { setStoredUser, type StoredUser } from '../utils/tokenStorage'
+
+export interface UserSearchResult {
+  id: number
+  username: string
+  email: string
+  avatarUrl?: string | null
+  nationality?: string | null
+}
+
+export async function searchUsers(q: string): Promise<UserSearchResult[]> {
+  return apiClient<UserSearchResult[]>(`/api/users/search?q=${encodeURIComponent(q)}`)
+}
+
+export async function updateProfile(nationality: string): Promise<StoredUser> {
+  const user = await apiClient<StoredUser>('/api/users/me', {
+    method: 'PUT',
+    body: { nationality },
+  })
+  setStoredUser(user)
+  return user
+}
+
+export async function uploadAvatar(file: File): Promise<StoredUser> {
+  const form = new FormData()
+  form.append('file', file)
+  const user = await apiClient<StoredUser>('/api/users/me/avatar', {
+    method: 'POST',
+    body: form,
+  })
+  setStoredUser(user)
+  return user
+}
