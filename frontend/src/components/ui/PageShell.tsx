@@ -12,8 +12,8 @@ export function PageShell({ children, wide = false, bare = false }: PageShellPro
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className={`flex-1 px-5 py-10 sm:py-12 ${bare ? '' : ''}`}>
-        <div className={`mx-auto w-full ${wide ? 'max-w-6xl' : 'max-w-5xl'}`}>
+      <main className={`flex-1 px-5 py-10 sm:py-16 ${bare ? '' : ''}`}>
+        <div className={`mx-auto w-full ${wide ? 'max-w-[1200px]' : 'max-w-[960px]'}`}>
           {children}
         </div>
       </main>

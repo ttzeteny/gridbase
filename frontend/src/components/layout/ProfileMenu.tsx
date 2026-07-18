@@ -45,7 +45,7 @@ export function ProfileMenu() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="rounded-full transition hover:ring-2 hover:ring-gb-accent/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-gb-accent/50"
+        className="rounded-full transition hover:ring-2 hover:ring-gb-paper/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gb-paper/40"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Account menu"
@@ -55,7 +55,7 @@ export function ProfileMenu() {
 
       <div
         role="menu"
-        className={`absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-sm border border-gb-border bg-gb-surface py-1 transition-all duration-200 ${
+        className={`absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-[14px] bg-gb-elevated py-1 transition-all duration-200 ${
           open
             ? 'pointer-events-auto scale-100 opacity-100'
             : 'pointer-events-none scale-95 opacity-0'
@@ -65,7 +65,7 @@ export function ProfileMenu() {
           type="button"
           role="menuitem"
           onClick={handleProfile}
-          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-text transition hover:bg-gb-elevated"
+          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-text transition hover:bg-gb-surface"
         >
           Profile
         </button>
@@ -73,7 +73,7 @@ export function ProfileMenu() {
           type="button"
           role="menuitem"
           onClick={handleLogout}
-          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-muted transition hover:bg-gb-elevated hover:text-gb-text"
+          className="flex w-full px-4 py-2.5 text-left text-sm text-gb-muted transition hover:bg-gb-surface hover:text-gb-text"
         >
           Log out
         </button>

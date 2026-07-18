@@ -23,7 +23,7 @@ interface AuthContextValue {
   isAuthenticated: boolean
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (username: string, email: string, password: string) => Promise<void>
+  acceptSession: (response: authService.AuthResponse) => void
   logout: () => void
   refreshUser: () => Promise<void>
   setUser: (user: StoredUser) => void
@@ -104,14 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTokenState(response.token)
   }, [])
 
-  const register = useCallback(
-    async (username: string, email: string, password: string) => {
-      const response = await authService.register({ username, email, password })
-      setUser(response.user)
-      setTokenState(response.token)
-    },
-    [],
-  )
+  const acceptSession = useCallback((response: authService.AuthResponse) => {
+    setUser(response.user)
+    setTokenState(response.token)
+  }, [])
 
   const logout = useCallback(() => {
     clearAuth()
@@ -138,12 +134,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: !!token && !!user,
       isLoading,
       login,
-      register,
+      acceptSession,
       logout,
       refreshUser,
       setUser: updateUser,
     }),
-    [user, token, isLoading, login, register, logout, refreshUser, updateUser],
+    [user, token, isLoading, login, acceptSession, logout, refreshUser, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

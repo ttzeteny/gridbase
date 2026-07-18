@@ -48,14 +48,14 @@ export function ProfilePage() {
       <SectionHeader label="Account" title="Profile" description="Photo and nationality show on grids and results." />
 
       <div className="mx-auto max-w-lg space-y-6">
-        <div className="panel-paper flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:text-left">
+        <div className="card flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           <div className="flex flex-col items-center gap-3">
             <UserAvatar
               name={user?.username ?? ''}
               imageUrl={user?.avatarUrl}
               size="lg"
             />
-            <label className="cursor-pointer text-sm font-medium text-gb-signal hover:underline">
+            <label className="cursor-pointer text-sm font-medium text-gb-pearl hover:underline">
               Upload photo
               <input
                 type="file"
@@ -67,8 +67,8 @@ export function ProfilePage() {
           </div>
           <dl className="space-y-3 text-sm sm:ml-4 sm:flex-1">
             <div>
-              <dt className="text-gb-ink/50">Username</dt>
-              <dd className="mt-1 flex items-center gap-2 font-display text-2xl font-semibold uppercase tracking-wide text-gb-ink">
+              <dt className="text-gb-stone">Username</dt>
+              <dd className="mt-1 flex items-center gap-2 text-2xl font-medium tracking-tight text-gb-paper">
                 {user?.username}
                 {user?.nationality && (
                   <CountryFlag
@@ -79,14 +79,14 @@ export function ProfilePage() {
                 )}
               </dd>
               {user?.nationality && (
-                <p className="mt-1 text-xs text-gb-ink/50">
+                <p className="mt-1 text-xs text-gb-stone">
                   {getCountryName(user.nationality)}
                 </p>
               )}
             </div>
             <div>
-              <dt className="text-gb-ink/50">Email</dt>
-              <dd className="mt-1 text-gb-ink">{user?.email}</dd>
+              <dt className="text-gb-stone">Email</dt>
+              <dd className="mt-1 text-gb-pearl">{user?.email}</dd>
             </div>
           </dl>
         </div>
@@ -94,7 +94,7 @@ export function ProfilePage() {
         <form onSubmit={handleSave} className="card space-y-4">
           <label className="block text-sm text-gb-muted">Nationality</label>
           <NationalitySelect value={nationality} onChange={setNationality} />
-          {feedback && <p className="text-sm text-gb-accent">{feedback}</p>}
+          {feedback && <p className="text-sm text-gb-pearl">{feedback}</p>}
           {error && <p className="text-sm text-gb-signal">{error}</p>}
           <button type="submit" disabled={saving} className="btn-primary disabled:opacity-50">
             {saving ? 'Saving...' : 'Save profile'}

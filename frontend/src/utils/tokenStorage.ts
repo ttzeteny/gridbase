@@ -7,6 +7,7 @@ export interface StoredUser {
   email: string
   avatarUrl?: string | null
   nationality?: string | null
+  emailVerified?: boolean
   createdAt?: string
 }
 

@@ -9,7 +9,7 @@ export function LeagueTypeBadge({ type, customLabel }: LeagueTypeBadgeProps) {
   const label = formatLeagueType(type, customLabel)
 
   return (
-    <span className="inline-block border border-gb-accent/40 bg-gb-accent/10 px-2 py-0.5 font-display text-xs font-semibold uppercase tracking-wider text-gb-accent">
+    <span className="inline-block rounded-full bg-gb-elevated px-3 py-1 text-[13px] font-medium text-gb-pearl">
       {label}
     </span>
   )

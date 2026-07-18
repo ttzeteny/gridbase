@@ -44,7 +44,7 @@ export function SeasonManagePanel({
   }
 
   return (
-    <div className="rounded-sm border border-gb-border bg-gb-surface p-5">
+    <div className="rounded-[14px] bg-gb-surface p-5">
       <p className="section-label mb-3">Manage seasons</p>
       {seasons.length === 0 ? (
         <p className="mb-4 text-sm text-gb-muted">No seasons yet.</p>

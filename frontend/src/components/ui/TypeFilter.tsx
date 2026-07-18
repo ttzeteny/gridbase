@@ -15,13 +15,13 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
             key={t.value}
             type="button"
             onClick={() => onChange(t.value)}
-            className={`relative pb-3 font-display text-sm font-semibold uppercase tracking-wider transition ${
-              active ? 'text-gb-accent' : 'text-gb-muted hover:text-gb-text'
+            className={`relative pb-3 text-sm font-medium transition ${
+              active ? 'text-gb-paper' : 'text-gb-muted hover:text-gb-pearl'
             }`}
           >
             {t.label}
             {active && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-gb-accent" />
+              <span className="absolute inset-x-0 -bottom-px h-px bg-gb-paper" />
             )}
           </button>
         )

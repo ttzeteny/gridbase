@@ -26,11 +26,11 @@ export function EditableModule({
   const isEditing = canEdit && editing
 
   return (
-    <section className="rounded-sm border border-gb-border bg-gb-surface">
+    <section className="rounded-[14px] bg-gb-surface">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-gb-border px-5 py-4">
         <div>
           {label && <p className="section-label mb-1">{label}</p>}
-          <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-gb-text">
+          <h2 className="text-[24px] font-medium leading-[1.29] tracking-[-0.01em] text-gb-paper">
             {title}
           </h2>
           {description && <p className="mt-1 text-sm text-gb-muted">{description}</p>}
@@ -40,7 +40,7 @@ export function EditableModule({
             {headerAction}
             <button
               type="button"
-              className={isEditing ? 'btn-primary px-3 py-1.5' : 'btn-secondary px-3 py-1.5'}
+              className="btn-secondary px-4 py-1.5"
               onClick={() => setEditing((v) => !v)}
             >
               {isEditing ? doneLabel : editLabel}

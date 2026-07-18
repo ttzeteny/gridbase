@@ -97,16 +97,16 @@ export function LeaguesPage() {
 
       {loading && <p className="mt-10 text-sm text-gb-muted">Loading leagues...</p>}
       {error && (
-        <div className="mt-10 rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm">
+        <div className="mt-10 rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
           {error}
         </div>
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <div className="mt-10 border border-dashed border-gb-border px-5 py-12 text-center">
+        <div className="mt-10 rounded-[14px] bg-gb-surface px-5 py-12 text-center">
           <p className="text-gb-muted">No leagues match your filters.</p>
           {isAuthenticated && (
-            <Link to="/leagues/new" className="mt-3 inline-block text-gb-accent hover:text-gb-accent-hover">
+            <Link to="/leagues/new" className="mt-3 inline-block text-link">
               Create the first one
             </Link>
           )}
@@ -127,7 +127,7 @@ export function LeaguesPage() {
                     type="button"
                     onClick={() => handleJoin(league.id)}
                     disabled={isJoining || joiningId !== null}
-                    className="btn-primary w-full opacity-100"
+                    className="btn-secondary w-full opacity-100"
                   >
                     {isJoining
                       ? 'Sending...'
@@ -140,7 +140,7 @@ export function LeaguesPage() {
               {feedback && (
                 <p
                   className={`mt-2 text-sm ${
-                    feedback.type === 'success' ? 'text-gb-accent' : 'text-gb-signal'
+                    feedback.type === 'success' ? 'text-gb-pearl' : 'text-gb-signal'
                   }`}
                 >
                   {feedback.message}

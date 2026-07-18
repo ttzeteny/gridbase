@@ -85,7 +85,7 @@ export function EventsModule({ season, events, canEdit, reload, leagueType }: Ev
               ))}
             </div>
           ) : (
-            <ul className="divide-y divide-gb-border border border-gb-border">
+            <ul className="divide-y divide-gb-border overflow-hidden rounded-[14px] bg-gb-elevated">
               {events.map((ev) => (
                 <li key={ev.id}>
                   <Link
@@ -99,7 +99,7 @@ export function EventsModule({ season, events, canEdit, reload, leagueType }: Ev
                         {ev.trackLocation ? ` · ${ev.trackLocation}` : ''}
                       </p>
                     </div>
-                    <span className="font-display text-xs font-semibold uppercase tracking-wider text-gb-accent">
+                    <span className="text-[13px] font-medium text-gb-pearl">
                       {ev.sessions.length} session{ev.sessions.length === 1 ? '' : 's'}
                     </span>
                   </Link>
@@ -233,7 +233,7 @@ function EventRow({ event, reload, leagueType }: EventRowProps & { leagueType?: 
   }
 
   return (
-    <div className="rounded-sm border border-gb-border p-4">
+    <div className="rounded-[14px] bg-gb-elevated p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs text-gb-muted">Event name</label>
@@ -349,7 +349,7 @@ function SessionRow({ session, reload }: SessionRowProps) {
         onChange={(e) => setStartsAt(e.target.value)}
       />
       {session.hasResults && (
-        <span className="text-xs text-gb-accent" title={formatSessionTime(session.startsAt)}>
+        <span className="text-xs text-gb-pearl" title={formatSessionTime(session.startsAt)}>
           results
         </span>
       )}

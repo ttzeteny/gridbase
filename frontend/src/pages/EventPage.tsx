@@ -131,21 +131,18 @@ export function EventPage() {
     <PageShell wide>
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
       {error && (
-        <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm">
+        <div className="rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
           {error}
         </div>
       )}
 
       {event && (
         <>
-          <Link
-            to={`/leagues/${event.leagueId}`}
-            className="font-display text-sm font-semibold uppercase tracking-wider text-gb-accent hover:text-gb-accent-hover"
-          >
+          <Link to={`/leagues/${event.leagueId}`} className="text-sm text-link">
             ← League
           </Link>
           <p className="section-label mt-6">Event</p>
-          <h1 className="font-display text-4xl font-bold uppercase tracking-wide text-gb-text sm:text-5xl">
+          <h1 className="mt-2 text-[36px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper sm:text-[48px] sm:leading-[1]">
             {event.name}
           </h1>
           <p className="mt-2 text-sm text-gb-muted">
@@ -153,17 +150,17 @@ export function EventPage() {
             {event.trackLocation ? ` · ${event.trackLocation}` : ''}
           </p>
           {event.notes && <p className="mt-3 text-sm text-gb-muted">{event.notes}</p>}
-          {feedback && <p className="mt-4 text-sm text-gb-accent">{feedback}</p>}
+          {feedback && <p className="mt-4 text-sm text-gb-pearl">{feedback}</p>}
 
           <div className="mt-10 space-y-6">
             {event.sessions.map((session) => (
-              <section key={session.id} className="border border-gb-border bg-gb-surface">
+              <section key={session.id} className="overflow-hidden rounded-[14px] bg-gb-surface">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gb-border px-5 py-4">
                   <div>
-                    <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-gb-text">
+                    <h2 className="text-[24px] font-medium leading-[1.29] tracking-[-0.01em] text-gb-paper">
                       {formatSessionType(session.type)}
                     </h2>
-                    <p className="mt-1 text-xs text-gb-muted">
+                    <p className="mt-1 text-xs text-gb-stone">
                       {new Date(session.startsAt).toLocaleString()}
                     </p>
                   </div>
@@ -193,17 +190,17 @@ export function EventPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[520px] text-left text-sm">
                       <thead>
-                        <tr className="border-b border-gb-border bg-gb-elevated font-display text-xs uppercase tracking-wider text-gb-muted">
-                          <th className="px-5 py-2.5 font-semibold">Pos</th>
-                          <th className="px-5 py-2.5 font-semibold">Driver</th>
-                          <th className="px-5 py-2.5 font-semibold">Fastest</th>
-                          <th className="px-5 py-2.5 font-semibold">Interval</th>
+                        <tr className="border-b border-gb-border bg-gb-elevated text-[13px] text-gb-stone">
+                          <th className="px-5 py-2.5 font-medium">Pos</th>
+                          <th className="px-5 py-2.5 font-medium">Driver</th>
+                          <th className="px-5 py-2.5 font-medium">Fastest</th>
+                          <th className="px-5 py-2.5 font-medium">Interval</th>
                         </tr>
                       </thead>
                       <tbody>
                         {session.results.map((row) => (
                           <tr key={row.id} className="border-b border-gb-border/80">
-                            <td className="px-5 py-3 font-display text-lg font-bold text-gb-accent">
+                            <td className="px-5 py-3 text-lg font-medium text-gb-paper">
                               {row.position}
                             </td>
                             <td className="px-5 py-3">

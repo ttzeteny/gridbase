@@ -38,18 +38,19 @@ export function HowItWorks() {
   return (
     <section ref={ref} className="py-16 sm:py-20">
       <p className="section-label">How it works</p>
-      <h2 className="mt-2 font-display text-3xl font-semibold uppercase tracking-wide text-gb-text sm:text-4xl">
-        From paddock to podium
-      </h2>
-      <div
-        className={`mt-10 grid gap-0 border border-gb-border sm:grid-cols-3 ${
-          visible ? 'opacity-100' : 'opacity-0'
-        } transition-opacity duration-700`}
+      <h2
+        className={`mt-4 max-w-2xl text-[28px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper sm:text-[36px] ${
+          visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+        } transition-all duration-700`}
       >
+        From paddock to podium without the spreadsheet chaos.
+      </h2>
+
+      <div className="mt-16 space-y-16 sm:space-y-20">
         {steps.map((step, i) => (
           <div
             key={step.title}
-            className="border-gb-border px-6 py-8 sm:border-r sm:last:border-r-0"
+            className="max-w-2xl"
             style={{
               transitionDelay: visible ? `${i * 120}ms` : '0ms',
               transform: visible ? 'translateY(0)' : 'translateY(12px)',
@@ -57,13 +58,11 @@ export function HowItWorks() {
               opacity: visible ? 1 : 0,
             }}
           >
-            <span className="font-display text-4xl font-bold text-gb-accent/40">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3 className="mt-4 font-display text-xl font-semibold uppercase tracking-wide text-gb-text">
+            <p className="section-label">0{i + 1}</p>
+            <h3 className="mt-3 text-[24px] font-medium leading-[1.29] tracking-[-0.01em] text-gb-paper">
               {step.title}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-gb-muted">{step.body}</p>
+            <p className="mt-3 text-lg leading-[1.38] text-gb-pearl">{step.body}</p>
           </div>
         ))}
       </div>

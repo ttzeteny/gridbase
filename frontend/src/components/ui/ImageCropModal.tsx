@@ -82,9 +82,9 @@ export function ImageCropModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/75" onClick={onCancel} aria-hidden />
-      <div className="relative w-full max-w-lg rounded-sm border border-gb-border bg-gb-surface shadow-2xl">
+      <div className="relative w-full max-w-lg rounded-[14px] bg-gb-elevated">
         <div className="border-b border-gb-border px-5 py-4">
-          <h3 className="font-display text-2xl font-semibold uppercase tracking-wide text-gb-text">
+          <h3 className="text-[24px] font-medium leading-[1.29] tracking-[-0.01em] text-gb-paper">
             Crop cover
           </h3>
           <p className="mt-1 text-sm text-gb-muted">Lock to 16:9 so cards stay consistent.</p>

@@ -70,20 +70,20 @@ export function CreateLeaguePage() {
         description="You become owner and admin. You can edit everything later."
       />
 
-      <form onSubmit={handleSubmit} className="mx-auto max-w-lg space-y-4 panel-paper p-6 sm:p-8">
+      <form onSubmit={handleSubmit} className="card mx-auto max-w-lg space-y-5">
         <div>
-          <label className="mb-1.5 block text-sm text-gb-ink/60">Name</label>
+          <label className="mb-2 block text-sm text-gb-muted">Name</label>
           <input
-            className="w-full rounded-sm border border-gb-ink/20 bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent"
+            className="input-field"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm text-gb-ink/60">Description</label>
+          <label className="mb-2 block text-sm text-gb-muted">Description</label>
           <textarea
-            className="min-h-24 w-full rounded-sm border border-gb-ink/20 bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent"
+            className="input-field min-h-24 rounded-[14px]"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -93,33 +93,32 @@ export function CreateLeaguePage() {
           customLabel={customLabel}
           onTypeChange={setType}
           onCustomLabelChange={setCustomLabel}
-          variant="light"
         />
         <div>
-          <label className="mb-1.5 block text-sm text-gb-ink/60">Discord (optional)</label>
+          <label className="mb-2 block text-sm text-gb-muted">Discord (optional)</label>
           <input
-            className="w-full rounded-sm border border-gb-ink/20 bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent"
+            className="input-field"
             value={discordUrl}
             onChange={(e) => setDiscordUrl(e.target.value)}
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm text-gb-ink/60">Cover (optional, 16:9)</label>
+          <label className="mb-2 block text-sm text-gb-muted">Cover (optional, 16:9)</label>
           {previewUrl && (
             <img
               src={previewUrl}
               alt=""
-              className="mb-3 aspect-video w-full rounded-sm object-cover"
+              className="mb-3 aspect-video w-full rounded-[14px] object-cover"
             />
           )}
           <input
             type="file"
             accept="image/*"
             onChange={(e) => handlePickFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-gb-ink/60"
+            className="block w-full text-sm text-gb-muted"
           />
         </div>
-        <label className="flex items-center gap-2 text-sm text-gb-ink/70">
+        <label className="flex items-center gap-2 text-sm text-gb-pearl">
           <input
             type="checkbox"
             checked={ownerIsDriver}
@@ -127,7 +126,7 @@ export function CreateLeaguePage() {
           />
           I participate as a driver
         </label>
-        <label className="flex items-center gap-2 text-sm text-gb-ink/70">
+        <label className="flex items-center gap-2 text-sm text-gb-pearl">
           <input
             type="checkbox"
             checked={isPublic}
@@ -139,7 +138,7 @@ export function CreateLeaguePage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-sm bg-gb-ink px-5 py-2.5 text-sm font-medium text-gb-paper transition hover:bg-gb-ink/90 disabled:opacity-50"
+          className="btn-primary w-full disabled:opacity-50"
         >
           {submitting ? 'Creating...' : 'Create league'}
         </button>

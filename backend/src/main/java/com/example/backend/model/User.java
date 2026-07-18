@@ -33,6 +33,11 @@ public class User {
 
     private String nationality;
 
+    /** Existing rows default to verified so current accounts stay usable. New signups set false. */
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean not null default true")
+    @Builder.Default
+    private boolean emailVerified = true;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

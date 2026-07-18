@@ -14,6 +14,7 @@ public class UserResponse {
     private String email;
     private String avatarUrl;
     private String nationality;
+    private boolean emailVerified;
     private LocalDateTime createdAt;
 
     public static UserResponse fromEntity(User user) {
@@ -23,6 +24,7 @@ public class UserResponse {
                 .email(user.getEmail())
                 .avatarUrl(user.getAvatarUrl())
                 .nationality(user.getNationality())
+                .emailVerified(user.isEmailVerified())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

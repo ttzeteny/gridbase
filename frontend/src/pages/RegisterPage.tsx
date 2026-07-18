@@ -1,12 +1,10 @@
 import { type FormEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ApiError } from '../services/apiClient'
-import { useAuth } from '../context/AuthContext'
+import * as authService from '../services/authService'
 import { Navbar } from '../components/layout/Navbar'
 
 export function RegisterPage() {
-  const navigate = useNavigate()
-  const { register } = useAuth()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -14,6 +12,7 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -27,8 +26,8 @@ export function RegisterPage() {
 
     setIsSubmitting(true)
     try {
-      await register(username, email, password)
-      navigate('/dashboard', { replace: true })
+      await authService.register({ username, email, password })
+      setRegisteredEmail(email.trim())
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message)
@@ -42,31 +41,61 @@ export function RegisterPage() {
   }
 
   const fieldClass = (hasError: boolean) =>
-    `w-full rounded-sm border bg-white px-3 py-2.5 text-gb-ink outline-none focus:border-gb-accent ${
-      hasError ? 'border-gb-signal' : 'border-gb-ink/20'
-    }`
+    `input-field ${hasError ? 'border-gb-signal' : ''}`
+
+  if (registeredEmail) {
+    return (
+      <div className="min-h-screen">
+        <Navbar />
+        <div className="mx-auto flex max-w-md flex-col px-5 py-16">
+          <p className="section-label">Account</p>
+          <h1 className="mt-3 text-[36px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper">
+            Check your email
+          </h1>
+          <p className="mt-3 text-base text-gb-pearl">
+            We sent a verification link to{' '}
+            <span className="text-gb-paper">{registeredEmail}</span>. Open it to activate
+            your account, then log in.
+          </p>
+          <p className="mt-6 text-sm text-gb-muted">
+            Didn&apos;t get it? Check spam, or{' '}
+            <Link
+              to={`/login?resend=${encodeURIComponent(registeredEmail)}`}
+              className="text-link"
+            >
+              resend from the login page
+            </Link>
+            .
+          </p>
+          <Link to="/login" className="btn-primary mt-10 inline-flex w-full justify-center">
+            Go to log in
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen">
       <Navbar />
       <div className="mx-auto flex max-w-md flex-col px-5 py-16">
         <p className="section-label">Account</p>
-        <h1 className="mt-2 font-display text-4xl font-bold uppercase tracking-wide text-gb-text">
+        <h1 className="mt-3 text-[36px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper">
           Create account
         </h1>
-        <p className="mt-2 text-sm text-gb-muted">
-          For organisers and drivers — sim, karting, or track days.
+        <p className="mt-3 text-base text-gb-pearl">
+          For organisers and drivers sim, karting, or track days.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4 panel-paper p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="card mt-10 space-y-5">
           {error && (
-            <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm text-gb-ink">
+            <div className="rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
               {error}
             </div>
           )}
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-ink/60">Username</span>
+            <span className="mb-2 block text-sm text-gb-muted">Username</span>
             <input
               type="text"
               value={username}
@@ -81,7 +110,7 @@ export function RegisterPage() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-ink/60">Email</span>
+            <span className="mb-2 block text-sm text-gb-muted">Email</span>
             <input
               type="email"
               value={email}
@@ -95,7 +124,7 @@ export function RegisterPage() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-ink/60">Password</span>
+            <span className="mb-2 block text-sm text-gb-muted">Password</span>
             <input
               type="password"
               value={password}
@@ -110,7 +139,7 @@ export function RegisterPage() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-sm text-gb-ink/60">Confirm password</span>
+            <span className="mb-2 block text-sm text-gb-muted">Confirm password</span>
             <input
               type="password"
               value={confirmPassword}
@@ -129,15 +158,15 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-sm bg-gb-ink px-5 py-2.5 text-sm font-medium text-gb-paper transition hover:bg-gb-ink/90 disabled:opacity-50"
+            className="btn-primary w-full disabled:opacity-50"
           >
             {isSubmitting ? 'Creating account...' : 'Sign up'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gb-muted">
+        <p className="mt-8 text-center text-sm text-gb-muted">
           Already have an account?{' '}
-          <Link to="/login" className="text-gb-accent hover:text-gb-accent-hover">
+          <Link to="/login" className="text-link">
             Log in
           </Link>
         </p>

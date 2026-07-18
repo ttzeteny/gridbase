@@ -53,26 +53,26 @@ export function MessagesPage() {
 
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
       {error && (
-        <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm">
+        <div className="rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
           {error}
         </div>
       )}
 
       {!loading && messages.length === 0 && (
-        <div className="border border-dashed border-gb-border px-5 py-12 text-center text-gb-muted">
+        <div className="rounded-[14px] bg-gb-surface px-5 py-12 text-center text-gb-muted">
           No messages yet.
         </div>
       )}
 
       {messages.length > 0 && (
-      <ul className="mt-2 divide-y divide-gb-border border border-gb-border">
+      <ul className="mt-2 divide-y divide-gb-border overflow-hidden rounded-[14px] bg-gb-surface">
         {messages.map((msg) => {
           const open = msg.status === 'UNREAD' || msg.status === 'READ'
           const isInvite = msg.type === 'LEAGUE_INVITE'
           const isApplication = msg.type === 'JOIN_APPLICATION'
 
           return (
-            <li key={msg.id} className="bg-gb-surface px-5 py-4">
+            <li key={msg.id} className="px-5 py-4">
               <div className="flex items-start gap-3">
                 <DriverIdentity name={msg.fromUsername} imageUrl={msg.fromAvatarUrl} />
                 <div className="min-w-0 flex-1">
@@ -80,10 +80,7 @@ export function MessagesPage() {
                     {isInvite && (
                       <>
                         Invited you to{' '}
-                        <Link
-                          to={`/leagues/${msg.leagueId}`}
-                          className="text-gb-accent hover:text-gb-accent-hover"
-                        >
+                        <Link to={`/leagues/${msg.leagueId}`} className="text-link">
                           {msg.leagueName}
                         </Link>
                       </>
@@ -91,10 +88,7 @@ export function MessagesPage() {
                     {isApplication && (
                       <>
                         Applied to join{' '}
-                        <Link
-                          to={`/leagues/${msg.leagueId}`}
-                          className="text-gb-accent hover:text-gb-accent-hover"
-                        >
+                        <Link to={`/leagues/${msg.leagueId}`} className="text-link">
                           {msg.leagueName}
                         </Link>
                       </>

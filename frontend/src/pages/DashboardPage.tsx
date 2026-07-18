@@ -40,15 +40,15 @@ export function DashboardPage() {
 
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
       {error && (
-        <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm">
+        <div className="rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
           {error}
         </div>
       )}
 
       {!loading && !error && leagues.length === 0 && (
-        <div className="border border-dashed border-gb-border px-5 py-12 text-center">
+        <div className="rounded-[14px] bg-gb-surface px-5 py-12 text-center">
           <p className="text-gb-muted">You are not in any leagues yet.</p>
-          <p className="mt-2 text-sm text-gb-muted">
+          <p className="mt-2 text-sm text-gb-stone">
             Create one or discover public leagues to apply.
           </p>
         </div>

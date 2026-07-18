@@ -47,7 +47,7 @@ export function RosterModule({
     return (
       <>
         {member.isGuest && <span>guest</span>}
-        {member.isAdmin && <span className="text-gb-accent">admin</span>}
+        {member.isAdmin && <span className="text-gb-pearl">admin</span>}
         {!member.isDriver && <span>admin only</span>}
       </>
     )

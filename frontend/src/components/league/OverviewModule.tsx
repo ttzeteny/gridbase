@@ -180,13 +180,13 @@ export function OverviewModule({
                 <img
                   src={league.imageUrl}
                   alt=""
-                  className="mb-3 aspect-video w-full max-w-md rounded-sm object-cover"
+                  className="mb-3 aspect-video w-full max-w-md rounded-[14px] object-cover"
                 />
               )}
               <input
                 type="file"
                 accept="image/*"
-                className="block w-full text-sm text-gb-muted file:mr-3 file:rounded-sm file:border-0 file:bg-gb-accent file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-gb-ink"
+                className="block w-full text-sm text-gb-muted file:mr-3 file:rounded-full file:border-0 file:bg-gb-elevated file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-gb-paper"
                 onChange={(e) => handlePickCover(e.target.files?.[0] ?? null)}
               />
             </div>
@@ -214,7 +214,7 @@ export function OverviewModule({
                     href={league.discordUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-gb-accent hover:text-gb-accent-hover"
+                    className="text-link"
                   >
                     Server link
                   </a>

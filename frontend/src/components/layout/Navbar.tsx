@@ -7,13 +7,13 @@ export function Navbar() {
   const { isAuthenticated } = useAuth()
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `font-display text-sm font-semibold uppercase tracking-wider transition ${
-      isActive ? 'text-gb-accent' : 'text-gb-muted hover:text-gb-text'
+    `text-sm font-normal transition ${
+      isActive ? 'text-gb-paper' : 'text-gb-pearl hover:text-gb-paper'
     }`
 
   return (
-    <header className="border-b border-gb-border bg-gb-bg">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+    <header className="bg-transparent">
+      <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-5">
         <Logo />
 
         <div className="flex items-center gap-6">
@@ -33,11 +33,11 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <NavLink to="/register" className={linkClass}>
-                Sign up
-              </NavLink>
-              <NavLink to="/login" className="btn-primary py-2">
+              <NavLink to="/login" className={linkClass}>
                 Log in
+              </NavLink>
+              <NavLink to="/register" className="btn-primary py-2.5 text-sm">
+                Sign up
               </NavLink>
             </>
           )}

@@ -12,7 +12,7 @@ interface LeagueCoverProps {
 export function LeagueCover({ league, to, action, compact = false }: LeagueCoverProps) {
   const title = (
     <h3
-      className={`font-display font-semibold uppercase tracking-wide text-gb-text transition group-hover:text-gb-accent ${
+      className={`font-medium tracking-tight text-gb-paper transition group-hover:text-gb-pearl ${
         compact ? 'text-xl' : 'text-2xl'
       }`}
     >
@@ -21,7 +21,7 @@ export function LeagueCover({ league, to, action, compact = false }: LeagueCover
   )
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-sm border border-gb-border bg-gb-surface transition hover:border-gb-accent/50">
+    <div className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-gb-surface transition hover:bg-gb-elevated">
       <div className="relative aspect-video w-full overflow-hidden bg-gb-elevated">
         {league.imageUrl ? (
           <img
@@ -30,14 +30,14 @@ export function LeagueCover({ league, to, action, compact = false }: LeagueCover
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gb-elevated via-gb-surface to-gb-bg">
-            <span className="font-display text-5xl font-bold text-gb-accent/25">
+          <div className="flex h-full w-full items-center justify-center bg-gb-elevated">
+            <span className="text-5xl font-medium text-gb-stone">
               {league.name[0]?.toUpperCase()}
             </span>
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="min-w-0 flex-1">
           <LeagueTypeBadge type={league.type} customLabel={league.customTypeLabel} />
           <div className="mt-2">
@@ -49,7 +49,7 @@ export function LeagueCover({ league, to, action, compact = false }: LeagueCover
               title
             )}
           </div>
-          <p className="mt-1 text-xs text-gb-muted">Organised by {league.ownerUsername}</p>
+          <p className="mt-1 text-xs text-gb-stone">Organised by {league.ownerUsername}</p>
           {league.description && !compact && (
             <p className="mt-2 line-clamp-2 text-sm text-gb-muted">{league.description}</p>
           )}

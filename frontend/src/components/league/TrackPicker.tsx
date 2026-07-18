@@ -22,14 +22,22 @@ export function TrackPicker({ value, onChange, platform, required }: TrackPicker
       <div className="flex flex-wrap gap-2 text-sm">
         <button
           type="button"
-          className={mode === 'catalog' ? 'btn-primary px-3 py-1.5' : 'btn-secondary px-3 py-1.5'}
+          className={
+            mode === 'catalog'
+              ? 'rounded-full bg-gb-elevated px-4 py-1.5 font-medium text-gb-paper'
+              : 'btn-secondary px-4 py-1.5'
+          }
           onClick={() => setMode('catalog')}
         >
           Catalog
         </button>
         <button
           type="button"
-          className={mode === 'custom' ? 'btn-primary px-3 py-1.5' : 'btn-secondary px-3 py-1.5'}
+          className={
+            mode === 'custom'
+              ? 'rounded-full bg-gb-elevated px-4 py-1.5 font-medium text-gb-paper'
+              : 'btn-secondary px-4 py-1.5'
+          }
           onClick={() => setMode('custom')}
         >
           Custom track

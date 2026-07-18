@@ -48,8 +48,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             onClick={() => close(false)}
             aria-hidden
           />
-          <div className="relative w-full max-w-md rounded-sm border border-gb-border bg-gb-surface p-6 shadow-2xl">
-            <h3 className="font-display text-2xl font-semibold uppercase tracking-wide text-gb-text">
+          <div className="relative w-full max-w-md rounded-[14px] bg-gb-elevated p-6">
+            <h3 className="text-[24px] font-medium leading-[1.29] tracking-[-0.01em] text-gb-paper">
               {pending.title}
             </h3>
             {pending.message && (

@@ -6,6 +6,10 @@ export interface AuthResponse {
   user: StoredUser
 }
 
+export interface MessageResponse {
+  message: string
+}
+
 export interface RegisterPayload {
   username: string
   email: string
@@ -17,15 +21,31 @@ export interface LoginPayload {
   password: string
 }
 
-export async function register(payload: RegisterPayload): Promise<AuthResponse> {
-  const response = await apiClient<AuthResponse>('/api/auth/register', {
+export async function register(payload: RegisterPayload): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/register', {
     method: 'POST',
     body: payload,
+    auth: false,
+  })
+}
+
+export async function verifyEmail(token: string): Promise<AuthResponse> {
+  const response = await apiClient<AuthResponse>('/api/auth/verify-email', {
+    method: 'POST',
+    body: { token },
     auth: false,
   })
   setToken(response.token)
   setStoredUser(response.user)
   return response
+}
+
+export async function resendVerification(email: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/resend-verification', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
 }
 
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
@@ -37,6 +57,22 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   setToken(response.token)
   setStoredUser(response.user)
   return response
+}
+
+export async function forgotPassword(email: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
+}
+
+export async function resetPassword(token: string, password: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/reset-password', {
+    method: 'POST',
+    body: { token, password },
+    auth: false,
+  })
 }
 
 export async function getMe(): Promise<StoredUser> {

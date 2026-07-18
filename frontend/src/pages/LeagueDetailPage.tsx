@@ -126,7 +126,7 @@ export function LeagueDetailPage() {
     <PageShell wide>
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
       {error && (
-        <div className="rounded-sm border border-gb-signal/40 bg-gb-signal/10 px-4 py-3 text-sm text-gb-paper">
+        <div className="rounded-[14px] bg-gb-signal/10 px-4 py-3 text-sm text-gb-pearl">
           {error}
         </div>
       )}
@@ -134,7 +134,7 @@ export function LeagueDetailPage() {
       {league && (
         <div className="space-y-8">
           <section className="grid gap-6 sm:grid-cols-[minmax(0,22rem)_1fr] sm:items-start">
-            <div className="aspect-video overflow-hidden rounded-sm border border-gb-border bg-gb-elevated">
+            <div className="aspect-video overflow-hidden rounded-[14px] bg-gb-elevated">
               {league.imageUrl ? (
                 <img
                   src={league.imageUrl}
@@ -142,8 +142,8 @@ export function LeagueDetailPage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gb-elevated to-gb-bg">
-                  <p className="font-display text-6xl font-bold text-gb-accent/30">
+                <div className="flex h-full w-full items-center justify-center bg-gb-elevated">
+                  <p className="text-6xl font-medium text-gb-stone">
                     {league.name[0]?.toUpperCase()}
                   </p>
                 </div>
@@ -153,12 +153,12 @@ export function LeagueDetailPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <LeagueTypeBadge type={league.type} customLabel={league.customTypeLabel} />
                 {!league.isPublic && (
-                  <span className="border border-gb-border px-2 py-0.5 font-display text-xs uppercase tracking-wider text-gb-muted">
+                  <span className="rounded-full bg-gb-elevated px-3 py-1 text-[13px] font-medium text-gb-muted">
                     Private
                   </span>
                 )}
               </div>
-              <h1 className="mt-3 font-display text-4xl font-bold uppercase tracking-wide text-gb-text sm:text-5xl">
+              <h1 className="mt-3 text-[36px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper sm:text-[48px] sm:leading-[1]">
                 {league.name}
               </h1>
               <p className="mt-2 text-sm text-gb-muted">
@@ -170,7 +170,7 @@ export function LeagueDetailPage() {
                       href={league.discordUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-gb-accent hover:text-gb-accent-hover"
+                      className="text-link"
                     >
                       Discord
                     </a>
@@ -178,7 +178,7 @@ export function LeagueDetailPage() {
                 )}
               </p>
               {league.description && (
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gb-text/90">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-gb-pearl">
                   {league.description}
                 </p>
               )}
@@ -201,90 +201,87 @@ export function LeagueDetailPage() {
             </div>
           </section>
 
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          {isAdmin && (
+            <OverviewModule
+              league={league}
+              canEdit={isAdmin}
+              canDelete={isOwner}
+              onChange={setLeague}
+              onDeleted={() => navigate('/dashboard')}
+            />
+          )}
+
+          <SectionHeader
+            label="Calendar"
+            title="Seasons & events"
+            className="!mb-0"
+            action={
+              isAdmin ? (
+                <button
+                  type="button"
+                  className="btn-secondary px-3 py-1.5"
+                  onClick={() => setManagingSeasons((v) => !v)}
+                >
+                  {managingSeasons ? 'Done' : 'Manage seasons'}
+                </button>
+              ) : undefined
+            }
+          />
+
+          {isAdmin && managingSeasons && (
+            <SeasonManagePanel
+              leagueId={id}
+              seasons={seasons}
+              eventsBySeason={eventsBySeason}
+              reload={load}
+            />
+          )}
+
+          {seasons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="text-sm text-gb-muted" htmlFor="season-filter">
+                Season
+              </label>
+              <select
+                id="season-filter"
+                className="input-field max-w-xs"
+                value={seasonFilter === 'ALL' ? 'ALL' : String(seasonFilter)}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setSeasonFilter(v === 'ALL' ? 'ALL' : Number(v))
+                }}
+              >
+                <option value="ALL">All seasons</option>
+                {seasons.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                    {!s.isActive ? ' (inactive)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Only the season cards + Drivers share this row so their tops align */}
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
             <div className="min-w-0 space-y-6">
-              {isAdmin && (
-                <OverviewModule
-                  league={league}
-                  canEdit={isAdmin}
-                  canDelete={isOwner}
-                  onChange={setLeague}
-                  onDeleted={() => navigate('/dashboard')}
-                />
-              )}
-
-              <div className="space-y-6">
-                <SectionHeader
-                  label="Calendar"
-                  title="Seasons & events"
-                  description="Practice, qualifying, and race sessions under each season."
-                  action={
-                    isAdmin ? (
-                      <button
-                        type="button"
-                        className={
-                          managingSeasons ? 'btn-primary px-3 py-1.5' : 'btn-secondary px-3 py-1.5'
-                        }
-                        onClick={() => setManagingSeasons((v) => !v)}
-                      >
-                        {managingSeasons ? 'Done' : 'Manage seasons'}
-                      </button>
-                    ) : undefined
-                  }
-                />
-
-                {isAdmin && managingSeasons && (
-                  <SeasonManagePanel
-                    leagueId={id}
-                    seasons={seasons}
-                    eventsBySeason={eventsBySeason}
+              {seasons.length === 0 ? (
+                <div className="rounded-[14px] bg-gb-surface px-5 py-10 text-center text-sm text-gb-muted">
+                  No seasons yet.
+                  {isAdmin && ' Use Manage seasons to add one.'}
+                </div>
+              ) : (
+                visibleSeasons.map((season) => (
+                  <EventsModule
+                    key={season.id}
+                    season={season}
+                    events={eventsBySeason[season.id] ?? []}
+                    canEdit={isAdmin}
                     reload={load}
+                    leagueType={league.type}
                   />
-                )}
-
-                {seasons.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="text-sm text-gb-muted" htmlFor="season-filter">
-                      Season
-                    </label>
-                    <select
-                      id="season-filter"
-                      className="input-field max-w-xs"
-                      value={seasonFilter === 'ALL' ? 'ALL' : String(seasonFilter)}
-                      onChange={(e) => {
-                        const v = e.target.value
-                        setSeasonFilter(v === 'ALL' ? 'ALL' : Number(v))
-                      }}
-                    >
-                      <option value="ALL">All seasons</option>
-                      {seasons.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                          {!s.isActive ? ' (inactive)' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {seasons.length === 0 ? (
-                  <div className="border border-dashed border-gb-border px-5 py-10 text-center text-sm text-gb-muted">
-                    No seasons yet.
-                    {isAdmin && ' Use Manage seasons to add one.'}
-                  </div>
-                ) : (
-                  visibleSeasons.map((season) => (
-                    <EventsModule
-                      key={season.id}
-                      season={season}
-                      events={eventsBySeason[season.id] ?? []}
-                      canEdit={isAdmin}
-                      reload={load}
-                      leagueType={league.type}
-                    />
-                  ))
-                )}
-              </div>
+                ))
+              )}
             </div>
 
             <aside className="lg:sticky lg:top-6 lg:self-start">
