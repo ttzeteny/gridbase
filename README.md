@@ -1,69 +1,103 @@
 # GridBase
 
-Motorsport group management for sim racing leagues, karting championships, and track day crews. Organisers create groups, drivers browse public leagues and apply to join.
+GridBase is a full-stack SaaS for motorsport group management, sim racing leagues, karting championships, track day crews, and more.
 
-## Stack
+Organisers create and run leagues. Drivers discover public groups, apply for seats, and follow calendars and results from one place.
 
-- **Backend:** Java 21, Spring Boot 4, Spring Security, JWT, PostgreSQL
-- **Frontend:** React, Vite, Tailwind CSS v4
+---
 
-## Demo features
+## Current status
 
-- Register / log in / log out
-- Browse public leagues
-- Apply to join a league (requires login)
+The product core for **ops** is in place: accounts, leagues, membership, seasons/events, and session results. Championship **scoring** (configurable points + standings) is the main gap still ahead.
 
-Coming soon: create league UI, organiser approval panel, seasons and standings.
+### Done
 
-## Setup
+- **Auth & accounts** — register, login, JWT sessions, profile (avatar, nationality)
+- **Email verification** — signup requires verify link; resend from login; Gmail SMTP
+- **Password reset** — forgot / reset via email
+- **Leagues** — create, browse public leagues, edit overview, cover image, Discord link, public/private, type (sim / karting / track day / custom)
+- **Membership** — apply → approve/reject; admin invites; guest drivers; roster with driver/admin roles
+- **Inbox** — invite & application notifications (accept / decline / dismiss)
+- **Seasons & calendar** — seasons under a league; events with practice / qualifying / race sessions; track catalog + custom tracks
+- **Results** — per-session result upload (position, fastest lap, interval)
+- **UI** — dark editorial design system (DM Sans, Tailwind tokens)
 
-### Prerequisites
+### Not built yet
 
-- Java 21+
-- Node.js 20+
-- PostgreSQL (or a [Neon](https://neon.tech) database)
+- Configurable point systems & season standings / leaderboards
+- Richer result status (DNF / DNS / DSQ)
+- Teams / team championships
+- Refresh tokens, rate limiting, account lockout (planned auth hardening)
+- Free-form chat or league announcements beyond the membership inbox
 
-### Backend
+---
 
-1. Copy env template:
-   ```bash
-   cp backend/.env.example backend/.env
-   ```
-2. Fill in `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` (min 32 characters).
-3. Run:
-   ```bash
-   cd backend
-   .\mvnw.cmd spring-boot:run
-   ```
-   API runs at `http://localhost:8081`.
+## Tech stack
 
-### Frontend
+### Backend (`backend/`)
 
-```bash
-cd frontend
-npm install
-npm run dev
+| Layer | Choice |
+|-------|--------|
+| Language | Java 21 |
+| Framework | Spring Boot 4.1 |
+| API | Spring Web (REST) |
+| Security | Spring Security (stateless JWT) |
+| Tokens | JJWT 0.12 |
+| Persistence | Spring Data JPA / Hibernate |
+| Database | PostgreSQL |
+| Validation | Bean Validation (`spring-boot-starter-validation`) |
+| Mail | Spring Mail (SMTP — e.g. Gmail App Password) |
+| Boilerplate | Lombok |
+| Build | Maven (`mvnw`) |
+| Tests | Spring Boot Test, Security Test |
+
+Architecture: **Controller → Service → Repository**, with **DTOs** on the API boundary (entities are not exposed).
+
+### Frontend (`frontend/`)
+
+| Layer | Choice |
+|-------|--------|
+| UI | React 19 |
+| Language | TypeScript |
+| Bundler | Vite 8 |
+| Routing | React Router DOM 7 |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Font | DM Sans (Google Fonts) |
+| Flags | flag-icons |
+| Image crop | react-easy-crop (avatars / covers) |
+| Lint | ESLint 10 + typescript-eslint |
+
+Patterns: functional components + hooks; API calls in `src/services/*` via a shared `apiClient` (Bearer JWT from `localStorage`).
+
+### Infra / config
+
+- Env via `backend/.env` (`spring.config.import`)
+- CORS for the Vite origin
+- Local file uploads for avatars / league images (`/uploads/**`)
+- Schema updates via Hibernate `ddl-auto=update` (no Flyway yet)
+
+---
+
+## Repository layout
+
+```
+GridBase/
+├── backend/          Spring Boot API (port 8081)
+│   └── src/main/java/com/example/backend/
+│       ├── controller/
+│       ├── service/
+│       ├── repository/
+│       ├── model/
+│       ├── dto/
+│       ├── security/
+│       └── config/
+└── frontend/         React SPA (Vite, typically :5173)
+    └── src/
+        ├── pages/
+        ├── components/
+        ├── services/
+        ├── context/
+        └── utils/
 ```
 
-App runs at `http://localhost:5173` with `/api` proxied to the backend.
-
-## Environment variables
-
-| Variable | Description |
-|----------|-------------|
-| `DB_URL` | JDBC PostgreSQL URL |
-| `DB_USERNAME` | Database user |
-| `DB_PASSWORD` | Database password |
-| `JWT_SECRET` | HMAC secret for JWT signing (min 32 chars) |
-| `JWT_EXPIRATION_MS` | Token lifetime in ms (default 86400000 = 24h) |
-| `CORS_ALLOWED_ORIGINS` | Frontend origin (default `http://localhost:5173`) |
-
-## Known limitations (demo)
-
-- JWT stored in `localStorage` (not HttpOnly cookies) — fine for local demo, revisit before public deployment.
-- Schema managed via Hibernate `ddl-auto=update` — use Flyway for production.
-- Users created before password hashing was added cannot log in; register a new account.
-
-## License
-
-Private / demo — add license as needed.
+---
