@@ -14,6 +14,7 @@ import {
   type EventDetail,
   type Season,
   type SessionInfo,
+  type SessionPayload,
 } from '../../services/eventService'
 import {
   SESSION_TYPES,
@@ -23,6 +24,42 @@ import {
   toInputDateTime,
 } from './leagueConstants'
 import { TrackPicker } from './TrackPicker'
+
+type RaceMode = 'duration' | 'laps'
+
+function parsePositive(value: string): number | null {
+  const n = Number.parseInt(value, 10)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function buildSessionPayload(
+  type: string,
+  startsAt: string,
+  durationValue: string,
+  lapValue: string,
+  raceMode: RaceMode,
+): SessionPayload | { error: string } {
+  if (!startsAt) {
+    return { error: 'Set a date and time for the session.' }
+  }
+
+  if (type === 'RACE') {
+    if (raceMode === 'laps') {
+      const lapCount = parsePositive(lapValue)
+      if (lapCount == null) return { error: 'Set a lap count for the race.' }
+      return { type, startsAt: toApiDateTime(startsAt), durationMinutes: null, lapCount }
+    }
+    const durationMinutes = parsePositive(durationValue)
+    if (durationMinutes == null) return { error: 'Set a duration in minutes for the race.' }
+    return { type, startsAt: toApiDateTime(startsAt), durationMinutes, lapCount: null }
+  }
+
+  const durationMinutes = parsePositive(durationValue)
+  if (durationMinutes == null) {
+    return { error: 'Set a duration in minutes for the session.' }
+  }
+  return { type, startsAt: toApiDateTime(startsAt), durationMinutes, lapCount: null }
+}
 
 interface EventsModuleProps {
   season: Season
@@ -43,14 +80,41 @@ export function EventsModule({ season, events, canEdit, reload, leagueType }: Ev
   const [practiceAt, setPracticeAt] = useState('')
   const [qualiAt, setQualiAt] = useState('')
   const [raceAt, setRaceAt] = useState('')
+  const [practiceDuration, setPracticeDuration] = useState('')
+  const [qualiDuration, setQualiDuration] = useState('')
+  const [raceMode, setRaceMode] = useState<RaceMode>('duration')
+  const [raceDuration, setRaceDuration] = useState('')
+  const [raceLaps, setRaceLaps] = useState('')
   const [creating, setCreating] = useState(false)
 
   async function handleCreateEvent(e: FormEvent) {
     e.preventDefault()
-    const sessions: { type: string; startsAt: string }[] = []
-    if (includePractice && practiceAt) sessions.push({ type: 'PRACTICE', startsAt: toApiDateTime(practiceAt) })
-    if (includeQuali && qualiAt) sessions.push({ type: 'QUALIFYING', startsAt: toApiDateTime(qualiAt) })
-    if (includeRace && raceAt) sessions.push({ type: 'RACE', startsAt: toApiDateTime(raceAt) })
+    const sessions: SessionPayload[] = []
+
+    if (includePractice && practiceAt) {
+      const result = buildSessionPayload('PRACTICE', practiceAt, practiceDuration, '', 'duration')
+      if ('error' in result) {
+        toast(result.error, 'error')
+        return
+      }
+      sessions.push(result)
+    }
+    if (includeQuali && qualiAt) {
+      const result = buildSessionPayload('QUALIFYING', qualiAt, qualiDuration, '', 'duration')
+      if ('error' in result) {
+        toast(result.error, 'error')
+        return
+      }
+      sessions.push(result)
+    }
+    if (includeRace && raceAt) {
+      const result = buildSessionPayload('RACE', raceAt, raceDuration, raceLaps, raceMode)
+      if ('error' in result) {
+        toast(result.error, 'error')
+        return
+      }
+      sessions.push(result)
+    }
     if (sessions.length === 0) {
       toast('Add at least one session with a date and time.', 'error')
       return
@@ -63,6 +127,10 @@ export function EventsModule({ season, events, canEdit, reload, leagueType }: Ev
       setPracticeAt('')
       setQualiAt('')
       setRaceAt('')
+      setPracticeDuration('')
+      setQualiDuration('')
+      setRaceDuration('')
+      setRaceLaps('')
       toast('Event created.', 'success')
       await reload()
     } catch (err) {
@@ -130,52 +198,114 @@ export function EventsModule({ season, events, canEdit, reload, leagueType }: Ev
                   required
                 />
               </div>
-              <div className="space-y-2 text-sm text-gb-muted">
-                <label className="flex flex-wrap items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={includePractice}
-                    onChange={(e) => setIncludePractice(e.target.checked)}
-                  />
-                  Practice
-                  <input
-                    type="datetime-local"
-                    className="input-field max-w-xs"
-                    value={practiceAt}
-                    onChange={(e) => setPracticeAt(e.target.value)}
-                    disabled={!includePractice}
-                  />
-                </label>
-                <label className="flex flex-wrap items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={includeQuali}
-                    onChange={(e) => setIncludeQuali(e.target.checked)}
-                  />
-                  Qualifying
-                  <input
-                    type="datetime-local"
-                    className="input-field max-w-xs"
-                    value={qualiAt}
-                    onChange={(e) => setQualiAt(e.target.value)}
-                    disabled={!includeQuali}
-                  />
-                </label>
-                <label className="flex flex-wrap items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={includeRace}
-                    onChange={(e) => setIncludeRace(e.target.checked)}
-                  />
-                  Race
-                  <input
-                    type="datetime-local"
-                    className="input-field max-w-xs"
-                    value={raceAt}
-                    onChange={(e) => setRaceAt(e.target.value)}
-                    disabled={!includeRace}
-                  />
-                </label>
+              <div className="space-y-3 text-sm text-gb-muted">
+                <div className="space-y-2">
+                  <label className="flex flex-wrap items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={includePractice}
+                      onChange={(e) => setIncludePractice(e.target.checked)}
+                    />
+                    Practice
+                    <input
+                      type="datetime-local"
+                      className="input-field max-w-xs"
+                      value={practiceAt}
+                      onChange={(e) => setPracticeAt(e.target.value)}
+                      disabled={!includePractice}
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      inputMode="numeric"
+                      placeholder="Min"
+                      className="input-field w-20"
+                      value={practiceDuration}
+                      onChange={(e) => setPracticeDuration(e.target.value)}
+                      disabled={!includePractice}
+                      title="Duration in minutes"
+                    />
+                  </label>
+                </div>
+                <div className="space-y-2">
+                  <label className="flex flex-wrap items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={includeQuali}
+                      onChange={(e) => setIncludeQuali(e.target.checked)}
+                    />
+                    Qualifying
+                    <input
+                      type="datetime-local"
+                      className="input-field max-w-xs"
+                      value={qualiAt}
+                      onChange={(e) => setQualiAt(e.target.value)}
+                      disabled={!includeQuali}
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      inputMode="numeric"
+                      placeholder="Min"
+                      className="input-field w-20"
+                      value={qualiDuration}
+                      onChange={(e) => setQualiDuration(e.target.value)}
+                      disabled={!includeQuali}
+                      title="Duration in minutes"
+                    />
+                  </label>
+                </div>
+                <div className="space-y-2">
+                  <label className="flex flex-wrap items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={includeRace}
+                      onChange={(e) => setIncludeRace(e.target.checked)}
+                    />
+                    Race
+                    <input
+                      type="datetime-local"
+                      className="input-field max-w-xs"
+                      value={raceAt}
+                      onChange={(e) => setRaceAt(e.target.value)}
+                      disabled={!includeRace}
+                    />
+                    <select
+                      className="input-field max-w-[8rem]"
+                      value={raceMode}
+                      onChange={(e) => setRaceMode(e.target.value as RaceMode)}
+                      disabled={!includeRace}
+                    >
+                      <option value="duration">Timed</option>
+                      <option value="laps">Laps</option>
+                    </select>
+                    {raceMode === 'duration' ? (
+                      <input
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        placeholder="Min"
+                        className="input-field w-20"
+                        value={raceDuration}
+                        onChange={(e) => setRaceDuration(e.target.value)}
+                        disabled={!includeRace}
+                        title="Duration in minutes"
+                      />
+                    ) : (
+                      <input
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        placeholder="Laps"
+                        className="input-field w-20"
+                        value={raceLaps}
+                        onChange={(e) => setRaceLaps(e.target.value)}
+                        disabled={!includeRace}
+                        title="Number of laps"
+                      />
+                    )}
+                  </label>
+                </div>
               </div>
               <button type="submit" disabled={creating} className="btn-primary disabled:opacity-50">
                 Add event
@@ -291,18 +421,38 @@ function SessionRow({ session, reload }: SessionRowProps) {
   const confirm = useConfirm()
   const [type, setType] = useState(session.type)
   const [startsAt, setStartsAt] = useState(toInputDateTime(session.startsAt))
+  const [raceMode, setRaceMode] = useState<RaceMode>(session.lapCount ? 'laps' : 'duration')
+  const [durationValue, setDurationValue] = useState(
+    session.durationMinutes != null ? String(session.durationMinutes) : '',
+  )
+  const [lapValue, setLapValue] = useState(session.lapCount != null ? String(session.lapCount) : '')
   const [saving, setSaving] = useState(false)
 
-  const dirty = type !== session.type || startsAt !== toInputDateTime(session.startsAt)
+  const initialMode: RaceMode = session.lapCount ? 'laps' : 'duration'
+  const dirty =
+    type !== session.type ||
+    startsAt !== toInputDateTime(session.startsAt) ||
+    raceMode !== initialMode ||
+    durationValue !== (session.durationMinutes != null ? String(session.durationMinutes) : '') ||
+    lapValue !== (session.lapCount != null ? String(session.lapCount) : '')
+
+  function handleTypeChange(next: string) {
+    setType(next)
+    if (next !== 'RACE') {
+      setRaceMode('duration')
+      setLapValue('')
+    }
+  }
 
   async function handleSave() {
-    if (!startsAt) {
-      toast('Set a date and time for the session.', 'error')
+    const payload = buildSessionPayload(type, startsAt, durationValue, lapValue, raceMode)
+    if ('error' in payload) {
+      toast(payload.error, 'error')
       return
     }
     setSaving(true)
     try {
-      await updateSession(session.id, { type, startsAt: toApiDateTime(startsAt) })
+      await updateSession(session.id, payload)
       toast('Session updated.', 'success')
       await reload()
     } catch (err) {
@@ -334,7 +484,7 @@ function SessionRow({ session, reload }: SessionRowProps) {
       <select
         className="input-field max-w-[10rem]"
         value={type}
-        onChange={(e) => setType(e.target.value)}
+        onChange={(e) => handleTypeChange(e.target.value)}
       >
         {SESSION_TYPES.map((t) => (
           <option key={t.value} value={t.value}>
@@ -348,6 +498,39 @@ function SessionRow({ session, reload }: SessionRowProps) {
         value={startsAt}
         onChange={(e) => setStartsAt(e.target.value)}
       />
+      {type === 'RACE' && (
+        <select
+          className="input-field max-w-[8rem]"
+          value={raceMode}
+          onChange={(e) => setRaceMode(e.target.value as RaceMode)}
+        >
+          <option value="duration">Timed</option>
+          <option value="laps">Laps</option>
+        </select>
+      )}
+      {type === 'RACE' && raceMode === 'laps' ? (
+        <input
+          type="number"
+          min={1}
+          inputMode="numeric"
+          placeholder="Laps"
+          className="input-field w-20"
+          value={lapValue}
+          onChange={(e) => setLapValue(e.target.value)}
+          title="Number of laps"
+        />
+      ) : (
+        <input
+          type="number"
+          min={1}
+          inputMode="numeric"
+          placeholder="Min"
+          className="input-field w-20"
+          value={durationValue}
+          onChange={(e) => setDurationValue(e.target.value)}
+          title="Duration in minutes"
+        />
+      )}
       {session.hasResults && (
         <span className="text-xs text-gb-pearl" title={formatSessionTime(session.startsAt)}>
           results
@@ -377,18 +560,32 @@ function AddSessionForm({ eventId, reload }: AddSessionFormProps) {
   const { toast } = useToast()
   const [type, setType] = useState(SESSION_TYPES[0].value)
   const [startsAt, setStartsAt] = useState('')
+  const [raceMode, setRaceMode] = useState<RaceMode>('duration')
+  const [durationValue, setDurationValue] = useState('')
+  const [lapValue, setLapValue] = useState('')
   const [saving, setSaving] = useState(false)
+
+  function handleTypeChange(next: string) {
+    setType(next)
+    if (next !== 'RACE') {
+      setRaceMode('duration')
+      setLapValue('')
+    }
+  }
 
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
-    if (!startsAt) {
-      toast('Set a date and time for the session.', 'error')
+    const payload = buildSessionPayload(type, startsAt, durationValue, lapValue, raceMode)
+    if ('error' in payload) {
+      toast(payload.error, 'error')
       return
     }
     setSaving(true)
     try {
-      await addSession(eventId, { type, startsAt: toApiDateTime(startsAt) })
+      await addSession(eventId, payload)
       setStartsAt('')
+      setDurationValue('')
+      setLapValue('')
       toast('Session added.', 'success')
       await reload()
     } catch (err) {
@@ -403,7 +600,7 @@ function AddSessionForm({ eventId, reload }: AddSessionFormProps) {
       <select
         className="input-field max-w-[10rem]"
         value={type}
-        onChange={(e) => setType(e.target.value)}
+        onChange={(e) => handleTypeChange(e.target.value)}
       >
         {SESSION_TYPES.map((t) => (
           <option key={t.value} value={t.value}>
@@ -417,6 +614,39 @@ function AddSessionForm({ eventId, reload }: AddSessionFormProps) {
         value={startsAt}
         onChange={(e) => setStartsAt(e.target.value)}
       />
+      {type === 'RACE' && (
+        <select
+          className="input-field max-w-[8rem]"
+          value={raceMode}
+          onChange={(e) => setRaceMode(e.target.value as RaceMode)}
+        >
+          <option value="duration">Timed</option>
+          <option value="laps">Laps</option>
+        </select>
+      )}
+      {type === 'RACE' && raceMode === 'laps' ? (
+        <input
+          type="number"
+          min={1}
+          inputMode="numeric"
+          placeholder="Laps"
+          className="input-field w-20"
+          value={lapValue}
+          onChange={(e) => setLapValue(e.target.value)}
+          title="Number of laps"
+        />
+      ) : (
+        <input
+          type="number"
+          min={1}
+          inputMode="numeric"
+          placeholder="Min"
+          className="input-field w-20"
+          value={durationValue}
+          onChange={(e) => setDurationValue(e.target.value)}
+          title="Duration in minutes"
+        />
+      )}
       <button type="submit" disabled={saving} className="btn-secondary px-3 py-1.5 disabled:opacity-50">
         Add session
       </button>

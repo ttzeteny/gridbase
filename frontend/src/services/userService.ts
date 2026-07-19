@@ -13,10 +13,16 @@ export async function searchUsers(q: string): Promise<UserSearchResult[]> {
   return apiClient<UserSearchResult[]>(`/api/users/search?q=${encodeURIComponent(q)}`)
 }
 
-export async function updateProfile(nationality: string): Promise<StoredUser> {
+export async function updateProfile(data: {
+  username: string
+  nationality: string
+}): Promise<StoredUser> {
   const user = await apiClient<StoredUser>('/api/users/me', {
     method: 'PUT',
-    body: { nationality },
+    body: {
+      username: data.username.trim(),
+      nationality: data.nationality,
+    },
   })
   setStoredUser(user)
   return user
@@ -28,6 +34,14 @@ export async function uploadAvatar(file: File): Promise<StoredUser> {
   const user = await apiClient<StoredUser>('/api/users/me/avatar', {
     method: 'POST',
     body: form,
+  })
+  setStoredUser(user)
+  return user
+}
+
+export async function removeAvatar(): Promise<StoredUser> {
+  const user = await apiClient<StoredUser>('/api/users/me/avatar', {
+    method: 'DELETE',
   })
   setStoredUser(user)
   return user

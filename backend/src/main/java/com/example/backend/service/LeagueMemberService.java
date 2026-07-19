@@ -40,7 +40,6 @@ public class LeagueMemberService {
         LeagueMember newMember = LeagueMember.builder()
                 .user(user)
                 .league(league)
-                .displayName(user.getUsername())
                 .nationality(user.getNationality())
                 .isAdmin(false)
                 .isDriver(true)
@@ -75,7 +74,7 @@ public class LeagueMemberService {
             }
             LeagueMember membership = existing.get();
             membership.setStatus(MemberStatus.INVITED);
-            membership.setDisplayName(invitee.getUsername());
+            membership.setDisplayName(null);
             membership.setNationality(invitee.getNationality());
             LeagueMember saved = leagueMemberRepository.save(membership);
             createInviteMessage(admin, invitee, league, saved);
@@ -85,7 +84,6 @@ public class LeagueMemberService {
         LeagueMember membership = LeagueMember.builder()
                 .user(invitee)
                 .league(league)
-                .displayName(invitee.getUsername())
                 .nationality(invitee.getNationality())
                 .isAdmin(false)
                 .isDriver(true)

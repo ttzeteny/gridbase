@@ -28,6 +28,14 @@ public class Session {
     @Column(name = "starts_at", nullable = false)
     private LocalDateTime startsAt;
 
+    /** Timed session length in minutes. Used for practice/quali, or timed races. */
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes;
+
+    /** Lap-count race distance. Only used for RACE when not timed. */
+    @Column(name = "lap_count")
+    private Integer lapCount;
+
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 }

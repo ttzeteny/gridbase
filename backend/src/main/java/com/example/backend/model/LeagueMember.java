@@ -54,6 +54,11 @@ public class LeagueMember {
     }
 
     public String resolveDisplayName() {
+        // Registered members always follow the live account username.
+        // displayName is only authoritative for guest drivers.
+        if (!isGuest && user != null) {
+            return user.getUsername();
+        }
         if (displayName != null && !displayName.isBlank()) {
             return displayName;
         }

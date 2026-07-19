@@ -68,6 +68,20 @@ public class UserService {
     @Transactional
     public User updateProfile(Long userId, UserUpdateRequest request) {
         User user = getUserById(userId);
+
+        if (request.getUsername() != null) {
+            String newUsername = request.getUsername().trim();
+            if (newUsername.length() < 3 || newUsername.length() > 50) {
+                throw new IllegalArgumentException("Username must be between 3 and 50 characters");
+            }
+            if (!newUsername.equals(user.getUsername())) {
+                if (userRepository.findByUsername(newUsername).isPresent()) {
+                    throw new UsernameAlreadyInUseException();
+                }
+                user.setUsername(newUsername);
+            }
+        }
+
         if (request.getNationality() != null) {
             user.setNationality(request.getNationality().isBlank() ? null : request.getNationality().trim());
         }
@@ -77,8 +91,21 @@ public class UserService {
     @Transactional
     public User updateAvatar(Long userId, MultipartFile file) {
         User user = getUserById(userId);
+        String previousUrl = user.getAvatarUrl();
         String url = fileStorageService.storeAvatar(file);
         user.setAvatarUrl(url);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        fileStorageService.deleteIfExists(previousUrl);
+        return saved;
+    }
+
+    @Transactional
+    public User removeAvatar(Long userId) {
+        User user = getUserById(userId);
+        String previousUrl = user.getAvatarUrl();
+        user.setAvatarUrl(null);
+        User saved = userRepository.save(user);
+        fileStorageService.deleteIfExists(previousUrl);
+        return saved;
     }
 }

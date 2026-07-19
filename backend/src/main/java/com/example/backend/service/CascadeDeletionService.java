@@ -9,6 +9,7 @@ import com.example.backend.repository.EventRepository;
 import com.example.backend.repository.LeagueMemberRepository;
 import com.example.backend.repository.LeagueMessageRepository;
 import com.example.backend.repository.LeagueRepository;
+import com.example.backend.repository.PointAllocationRepository;
 import com.example.backend.repository.SeasonRepository;
 import com.example.backend.repository.SessionRepository;
 import com.example.backend.repository.SessionResultEntryRepository;
@@ -37,6 +38,7 @@ public class CascadeDeletionService {
     private final SessionResultEntryRepository sessionResultEntryRepository;
     private final LeagueMemberRepository leagueMemberRepository;
     private final LeagueMessageRepository leagueMessageRepository;
+    private final PointAllocationRepository pointAllocationRepository;
 
     @Transactional
     public void deleteResultsForSession(Long sessionId) {
@@ -94,6 +96,9 @@ public class CascadeDeletionService {
 
         leagueMemberRepository.deleteByLeagueId(leagueId);
         leagueMemberRepository.flush();
+
+        pointAllocationRepository.deleteByLeagueId(leagueId);
+        pointAllocationRepository.flush();
 
         leagueRepository.delete(league);
         leagueRepository.flush();

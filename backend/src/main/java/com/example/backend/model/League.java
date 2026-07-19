@@ -1,9 +1,11 @@
 package com.example.backend.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "leagues")
@@ -50,6 +52,15 @@ public class League {
 
     @Column(name = "image_url")
     private String imageUrl;
+
+    /** Bonus points for fastest lap in a RACE session; null or 0 = disabled. */
+    @Column(name = "fastest_lap_bonus")
+    private Integer fastestLapBonus;
+
+    @OneToMany(mappedBy = "league", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @Builder.Default
+    private List<PointAllocation> pointAllocations = new ArrayList<>();
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

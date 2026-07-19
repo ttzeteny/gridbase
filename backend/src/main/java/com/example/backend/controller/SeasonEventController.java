@@ -8,10 +8,12 @@ import com.example.backend.dto.request.SessionResultsRequest;
 import com.example.backend.dto.request.SessionUpdateRequest;
 import com.example.backend.dto.response.EventResponse;
 import com.example.backend.dto.response.SeasonResponse;
+import com.example.backend.dto.response.SeasonStandingsResponse;
 import com.example.backend.dto.response.SessionResponse;
 import com.example.backend.security.SecurityUtils;
 import com.example.backend.service.EventService;
 import com.example.backend.service.SeasonService;
+import com.example.backend.service.StandingsService;
 import com.example.backend.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ public class SeasonEventController {
 
     private final SeasonService seasonService;
     private final EventService eventService;
+    private final StandingsService standingsService;
     private final UserService userService;
 
     private Long getCurrentUserId() {
@@ -46,6 +49,11 @@ public class SeasonEventController {
     public ResponseEntity<Void> deleteSeason(@PathVariable Long seasonId) {
         seasonService.deleteSeason(seasonId, getCurrentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/api/seasons/{seasonId}/standings")
+    public ResponseEntity<SeasonStandingsResponse> getStandings(@PathVariable Long seasonId) {
+        return ResponseEntity.ok(standingsService.getStandings(seasonId, getCurrentUserIdOrNull()));
     }
 
     @GetMapping("/api/seasons/{seasonId}/events")

@@ -22,6 +22,8 @@ export interface SessionInfo {
   id: number
   type: string
   startsAt: string
+  durationMinutes: number | null
+  lapCount: number | null
   sortOrder: number
   hasResults: boolean
   results: SessionResultEntry[]
@@ -38,12 +40,19 @@ export interface EventDetail {
   sessions: SessionInfo[]
 }
 
+export interface SessionPayload {
+  type: string
+  startsAt: string
+  durationMinutes?: number | null
+  lapCount?: number | null
+}
+
 export interface EventCreatePayload {
   name: string
   trackName: string
   trackLocation?: string
   notes?: string
-  sessions: { type: string; startsAt: string }[]
+  sessions: SessionPayload[]
 }
 
 export interface ResultsPayload {
@@ -123,7 +132,7 @@ export async function deleteEvent(eventId: number): Promise<void> {
 
 export async function addSession(
   eventId: number,
-  session: { type: string; startsAt: string },
+  session: SessionPayload,
 ): Promise<EventDetail> {
   return apiClient<EventDetail>(`/api/events/${eventId}/sessions`, {
     method: 'POST',
@@ -133,7 +142,7 @@ export async function addSession(
 
 export async function updateSession(
   sessionId: number,
-  session: { type: string; startsAt: string },
+  session: SessionPayload,
 ): Promise<EventDetail> {
   return apiClient<EventDetail>(`/api/sessions/${sessionId}`, {
     method: 'PUT',
@@ -157,4 +166,27 @@ export async function uploadSessionResults(
 
 export async function deleteSessionResults(sessionId: number): Promise<SessionInfo> {
   return apiClient<SessionInfo>(`/api/sessions/${sessionId}/results`, { method: 'DELETE' })
+}
+
+export interface StandingEntry {
+  rank: number
+  leagueMemberId: number
+  displayName: string
+  nationality: string | null
+  avatarUrl: string | null
+  points: number
+  wins: number
+  bestFinish: number | null
+  racesCounted: number
+}
+
+export interface SeasonStandings {
+  seasonId: number
+  seasonName: string
+  leagueId: number
+  entries: StandingEntry[]
+}
+
+export async function getSeasonStandings(seasonId: number): Promise<SeasonStandings> {
+  return apiClient<SeasonStandings>(`/api/seasons/${seasonId}/standings`, { auth: 'optional' })
 }

@@ -61,10 +61,15 @@ public class EventService {
 
         int order = 0;
         for (EventCreateRequest.SessionCreateItem item : request.getSessions()) {
+            Integer duration = normalizePositive(item.getDurationMinutes());
+            Integer laps = normalizePositive(item.getLapCount());
+            validateSessionLength(item.getType(), duration, laps);
             Session session = Session.builder()
                     .event(saved)
                     .type(item.getType())
                     .startsAt(item.getStartsAt())
+                    .durationMinutes(duration)
+                    .lapCount(laps)
                     .sortOrder(order++)
                     .build();
             sessionRepository.save(session);
@@ -109,10 +114,16 @@ public class EventService {
                 .max()
                 .orElse(-1) + 1;
 
+        Integer duration = normalizePositive(request.getDurationMinutes());
+        Integer laps = normalizePositive(request.getLapCount());
+        validateSessionLength(request.getType(), duration, laps);
+
         Session session = Session.builder()
                 .event(event)
                 .type(request.getType())
                 .startsAt(request.getStartsAt())
+                .durationMinutes(duration)
+                .lapCount(laps)
                 .sortOrder(nextOrder)
                 .build();
         sessionRepository.save(session);
@@ -133,6 +144,13 @@ public class EventService {
         if (request.getStartsAt() != null) {
             session.setStartsAt(request.getStartsAt());
         }
+
+        Integer duration = normalizePositive(request.getDurationMinutes());
+        Integer laps = normalizePositive(request.getLapCount());
+        validateSessionLength(session.getType(), duration, laps);
+        session.setDurationMinutes(duration);
+        session.setLapCount(laps);
+
         sessionRepository.save(session);
 
         return getEventResponse(eventId, actorUserId);
@@ -241,5 +259,27 @@ public class EventService {
 
         entries.sort((a, b) -> Integer.compare(a.getPosition(), b.getPosition()));
         return SessionResponse.fromEntity(session, savedSet, entries);
+    }
+
+    private static Integer normalizePositive(Integer value) {
+        return value != null && value > 0 ? value : null;
+    }
+
+    private static void validateSessionLength(SessionType type, Integer durationMinutes, Integer lapCount) {
+        if (type == SessionType.RACE) {
+            boolean hasDuration = durationMinutes != null;
+            boolean hasLaps = lapCount != null;
+            if (hasDuration == hasLaps) {
+                throw new IllegalArgumentException(
+                        "Race sessions require exactly one of: duration in minutes, or lap count");
+            }
+            return;
+        }
+        if (durationMinutes == null) {
+            throw new IllegalArgumentException("This session type requires a duration in minutes");
+        }
+        if (lapCount != null) {
+            throw new IllegalArgumentException("Only race sessions can use a lap count");
+        }
     }
 }

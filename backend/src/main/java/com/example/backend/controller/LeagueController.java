@@ -3,6 +3,7 @@ package com.example.backend.controller;
 import com.example.backend.dto.request.*;
 import com.example.backend.dto.response.LeagueMemberResponse;
 import com.example.backend.dto.response.LeagueResponse;
+import com.example.backend.dto.response.LeagueScoringResponse;
 import com.example.backend.dto.response.SeasonResponse;
 import com.example.backend.model.League;
 import com.example.backend.model.LeagueMember;
@@ -28,6 +29,7 @@ public class LeagueController {
     private final UserService userService;
     private final FileStorageService fileStorageService;
     private final SeasonService seasonService;
+    private final ScoringService scoringService;
 
     private Long getCurrentUserId() {
         String email = SecurityUtils.getCurrentUserEmail();
@@ -185,6 +187,18 @@ public class LeagueController {
     public ResponseEntity<String> rejectApplication(@PathVariable Long membershipId) {
         leagueMemberService.rejectApplication(getCurrentUserId(), membershipId);
         return ResponseEntity.ok("Driver's request rejected.");
+    }
+
+    @GetMapping("/{leagueId}/scoring")
+    public ResponseEntity<LeagueScoringResponse> getScoring(@PathVariable Long leagueId) {
+        return ResponseEntity.ok(scoringService.getScoring(leagueId, getCurrentUserIdOrNull()));
+    }
+
+    @PutMapping("/{leagueId}/scoring")
+    public ResponseEntity<LeagueScoringResponse> updateScoring(
+            @PathVariable Long leagueId,
+            @Valid @RequestBody LeagueScoringRequest request) {
+        return ResponseEntity.ok(scoringService.updateScoring(leagueId, getCurrentUserId(), request));
     }
 
     @GetMapping("/{leagueId}/seasons")

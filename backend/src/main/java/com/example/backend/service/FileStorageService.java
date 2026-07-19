@@ -66,6 +66,21 @@ public class FileStorageService {
         return "/uploads/" + folder + "/" + filename;
     }
 
+    public void deleteIfExists(String url) {
+        if (url == null || url.isBlank() || !url.startsWith("/uploads/")) {
+            return;
+        }
+        Path file = rootLocation.resolve(url.substring("/uploads/".length())).normalize();
+        if (!file.startsWith(rootLocation)) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException ignored) {
+            // Best-effort cleanup; DB clear is the source of truth
+        }
+    }
+
     public Path getRootLocation() {
         return rootLocation;
     }

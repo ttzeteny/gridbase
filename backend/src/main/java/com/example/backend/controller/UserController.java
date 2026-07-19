@@ -43,4 +43,10 @@ public class UserController {
         return ResponseEntity.ok(UserResponse.fromEntity(
                 userService.updateAvatar(getCurrentUserId(), file)));
     }
+
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<UserResponse> removeAvatar() {
+        return ResponseEntity.ok(UserResponse.fromEntity(
+                userService.removeAvatar(getCurrentUserId())));
+    }
 }

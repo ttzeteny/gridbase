@@ -52,7 +52,6 @@ public class LeagueService {
         LeagueMember ownerMembership = LeagueMember.builder()
                 .user(owner)
                 .league(savedLeague)
-                .displayName(owner.getUsername())
                 .nationality(owner.getNationality())
                 .isAdmin(true)
                 .isDriver(ownerIsDriver)

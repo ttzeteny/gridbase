@@ -4,6 +4,8 @@ import { PageShell } from '../components/ui/PageShell'
 import { LeagueTypeBadge } from '../components/ui/LeagueTypeBadge'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { OverviewModule } from '../components/league/OverviewModule'
+import { ScoringModule } from '../components/league/ScoringModule'
+import { StandingsModule } from '../components/league/StandingsModule'
 import { RosterModule } from '../components/league/RosterModule'
 import {
   SeasonManagePanel,
@@ -39,6 +41,7 @@ export function LeagueDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [joining, setJoining] = useState(false)
   const [seasonFilter, setSeasonFilter] = useState<'ALL' | number>('ALL')
+  const [standingsSeasonFilter, setStandingsSeasonFilter] = useState<'ALL' | number>('ALL')
   const [managingSeasons, setManagingSeasons] = useState(false)
 
   async function load() {
@@ -94,9 +97,26 @@ export function LeagueDetailPage() {
     }
   }, [seasons, seasonFilter])
 
+  useEffect(() => {
+    if (
+      standingsSeasonFilter !== 'ALL' &&
+      !seasons.some((s) => s.id === standingsSeasonFilter)
+    ) {
+      setStandingsSeasonFilter('ALL')
+    }
+  }, [seasons, standingsSeasonFilter])
+
   const visibleSeasons = useMemo(
     () => (seasonFilter === 'ALL' ? seasons : seasons.filter((s) => s.id === seasonFilter)),
     [seasons, seasonFilter],
+  )
+
+  const visibleStandingsSeasons = useMemo(
+    () =>
+      standingsSeasonFilter === 'ALL'
+        ? seasons
+        : seasons.filter((s) => s.id === standingsSeasonFilter),
+    [seasons, standingsSeasonFilter],
   )
 
   const isOwner = !!user && league?.ownerId === user.id
@@ -202,13 +222,16 @@ export function LeagueDetailPage() {
           </section>
 
           {isAdmin && (
-            <OverviewModule
-              league={league}
-              canEdit={isAdmin}
-              canDelete={isOwner}
-              onChange={setLeague}
-              onDeleted={() => navigate('/dashboard')}
-            />
+            <>
+              <OverviewModule
+                league={league}
+                canEdit={isAdmin}
+                canDelete={isOwner}
+                onChange={setLeague}
+                onDeleted={() => navigate('/dashboard')}
+              />
+              <ScoringModule leagueId={id} canEdit={isAdmin} />
+            </>
           )}
 
           <SectionHeader
@@ -281,6 +304,45 @@ export function LeagueDetailPage() {
                     leagueType={league.type}
                   />
                 ))
+              )}
+
+              {seasons.length > 0 && (
+                <>
+                  <SectionHeader
+                    label="Standings"
+                    title="Championship standings"
+                    className="!mb-0"
+                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="text-sm text-gb-muted" htmlFor="standings-season-filter">
+                      Season
+                    </label>
+                    <select
+                      id="standings-season-filter"
+                      className="input-field max-w-xs"
+                      value={
+                        standingsSeasonFilter === 'ALL'
+                          ? 'ALL'
+                          : String(standingsSeasonFilter)
+                      }
+                      onChange={(e) => {
+                        const v = e.target.value
+                        setStandingsSeasonFilter(v === 'ALL' ? 'ALL' : Number(v))
+                      }}
+                    >
+                      <option value="ALL">All seasons</option>
+                      {seasons.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                          {!s.isActive ? ' (inactive)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {visibleStandingsSeasons.map((season) => (
+                    <StandingsModule key={`standings-${season.id}`} season={season} />
+                  ))}
+                </>
               )}
             </div>
 

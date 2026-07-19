@@ -7,22 +7,26 @@ import { CountryFlag } from '../components/ui/CountryFlag'
 import { NationalitySelect } from '../components/ui/NationalitySelect'
 import { getCountryName } from '../data/countries'
 import { ApiError } from '../services/apiClient'
-import { updateProfile, uploadAvatar } from '../services/userService'
+import { removeAvatar, updateProfile, uploadAvatar } from '../services/userService'
 
 export function ProfilePage() {
   const { user, setUser } = useAuth()
+  const [username, setUsername] = useState(user?.username ?? '')
   const [nationality, setNationality] = useState(user?.nationality ?? '')
   const [feedback, setFeedback] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [removingAvatar, setRemovingAvatar] = useState(false)
 
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
     setError(null)
+    setFeedback(null)
     try {
-      const updated = await updateProfile(nationality)
+      const updated = await updateProfile({ username, nationality })
       setUser(updated)
+      setUsername(updated.username)
       setFeedback('Profile updated.')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not update profile.')
@@ -34,12 +38,28 @@ export function ProfilePage() {
   async function handleAvatar(file: File | null) {
     if (!file) return
     setError(null)
+    setFeedback(null)
     try {
       const updated = await uploadAvatar(file)
       setUser(updated)
       setFeedback('Avatar updated.')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Avatar upload failed.')
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    setRemovingAvatar(true)
+    setError(null)
+    setFeedback(null)
+    try {
+      const updated = await removeAvatar()
+      setUser(updated)
+      setFeedback('Photo removed.')
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not remove photo.')
+    } finally {
+      setRemovingAvatar(false)
     }
   }
 
@@ -55,15 +75,27 @@ export function ProfilePage() {
               imageUrl={user?.avatarUrl}
               size="lg"
             />
-            <label className="cursor-pointer text-sm font-medium text-gb-pearl hover:underline">
-              Upload photo
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleAvatar(e.target.files?.[0] ?? null)}
-              />
-            </label>
+            <div className="flex flex-col items-center gap-1.5">
+              <label className="cursor-pointer text-sm font-medium text-gb-pearl hover:underline">
+                Upload photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleAvatar(e.target.files?.[0] ?? null)}
+                />
+              </label>
+              {user?.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={removingAvatar}
+                  className="text-sm font-medium text-gb-signal hover:underline disabled:opacity-50"
+                >
+                  {removingAvatar ? 'Removing...' : 'Remove photo'}
+                </button>
+              )}
+            </div>
           </div>
           <dl className="space-y-3 text-sm sm:ml-4 sm:flex-1">
             <div>
@@ -92,8 +124,26 @@ export function ProfilePage() {
         </div>
 
         <form onSubmit={handleSave} className="card space-y-4">
-          <label className="block text-sm text-gb-muted">Nationality</label>
-          <NationalitySelect value={nationality} onChange={setNationality} />
+          <div>
+            <label htmlFor="profile-username" className="block text-sm text-gb-muted">
+              Username
+            </label>
+            <input
+              id="profile-username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              minLength={3}
+              maxLength={50}
+              required
+              className="input-field mt-1"
+              autoComplete="username"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-gb-muted">Nationality</label>
+            <NationalitySelect value={nationality} onChange={setNationality} />
+          </div>
           {feedback && <p className="text-sm text-gb-pearl">{feedback}</p>}
           {error && <p className="text-sm text-gb-signal">{error}</p>}
           <button type="submit" disabled={saving} className="btn-primary disabled:opacity-50">

@@ -15,6 +15,8 @@ public class SessionResponse {
     private Long id;
     private String type;
     private LocalDateTime startsAt;
+    private Integer durationMinutes;
+    private Integer lapCount;
     private int sortOrder;
     private boolean hasResults;
     private List<SessionResultEntryResponse> results;
@@ -25,6 +27,8 @@ public class SessionResponse {
                 .id(session.getId())
                 .type(session.getType().name())
                 .startsAt(session.getStartsAt())
+                .durationMinutes(session.getDurationMinutes())
+                .lapCount(session.getLapCount())
                 .sortOrder(session.getSortOrder())
                 .hasResults(resultSet != null)
                 .results(entries == null ? List.of() : entries.stream()

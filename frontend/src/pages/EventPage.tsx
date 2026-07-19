@@ -13,11 +13,17 @@ import {
   type EventDetail,
   type SessionInfo,
 } from '../services/eventService'
-import { getLeagueMembers, type LeagueMember } from '../services/leagueService'
+import {
+  getLeagueMembers,
+  getLeagueScoring,
+  type LeagueMember,
+  type PointAllocation,
+} from '../services/leagueService'
+import { formatSessionLength, formatSessionType } from '../components/league/leagueConstants'
 
 type DraftRow = {
-  leagueMemberId: number
   position: number
+  leagueMemberId: number | null
   fastestLap: string
   interval: string
 }
@@ -31,11 +37,26 @@ export function EventPage() {
 
   const [event, setEvent] = useState<EventDetail | null>(null)
   const [members, setMembers] = useState<LeagueMember[]>([])
+  const [allocations, setAllocations] = useState<PointAllocation[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [uploadingSessionId, setUploadingSessionId] = useState<number | null>(null)
   const [draft, setDraft] = useState<DraftRow[]>([])
   const [feedback, setFeedback] = useState<string | null>(null)
+
+  const drivers = useMemo(
+    () =>
+      members
+        .filter((m) => m.isDriver && m.status === 'APPROVED')
+        .sort((a, b) => a.displayName.localeCompare(b.displayName)),
+    [members],
+  )
+
+  const pointsByPosition = useMemo(() => {
+    const map = new Map<number, number>()
+    for (const a of allocations) map.set(a.position, a.points)
+    return map
+  }, [allocations])
 
   const isAdmin = useMemo(() => {
     if (!user || !event) return false
@@ -45,10 +66,20 @@ export function EventPage() {
     return false
   }, [user, members, event])
 
+  function pointsForPosition(position: number): string {
+    if (!pointsByPosition.has(position)) return '—'
+    return String(pointsByPosition.get(position))
+  }
+
   async function reload() {
     const eventData = await getEvent(id)
     setEvent(eventData)
-    setMembers(await getLeagueMembers(eventData.leagueId))
+    const [memberData, scoring] = await Promise.all([
+      getLeagueMembers(eventData.leagueId),
+      getLeagueScoring(eventData.leagueId),
+    ])
+    setMembers(memberData)
+    setAllocations(scoring.allocations)
   }
 
   useEffect(() => {
@@ -68,13 +99,25 @@ export function EventPage() {
   function openUploadForm(session: SessionInfo) {
     setUploadingSessionId(session.id)
     setFeedback(null)
-    const sorted = [...members]
-      .filter((m) => m.isDriver)
-      .sort((a, b) => a.displayName.localeCompare(b.displayName))
+
+    if (session.hasResults && session.results.length > 0) {
+      const sorted = [...session.results].sort((a, b) => a.position - b.position)
+      setDraft(
+        sorted.map((row) => ({
+          position: row.position,
+          leagueMemberId: row.leagueMemberId,
+          fastestLap: row.fastestLap ?? '',
+          interval: row.interval ?? '',
+        })),
+      )
+      return
+    }
+
+    const n = Math.max(drivers.length, 1)
     setDraft(
-      sorted.map((m, index) => ({
-        leagueMemberId: m.id,
-        position: index + 1,
+      Array.from({ length: n }, (_, i) => ({
+        position: i + 1,
+        leagueMemberId: null,
         fastestLap: '',
         interval: '',
       })),
@@ -85,16 +128,59 @@ export function EventPage() {
     setDraft((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)))
   }
 
+  function addPlaceRow() {
+    setDraft((prev) => [
+      ...prev,
+      {
+        position: prev.length === 0 ? 1 : Math.max(...prev.map((r) => r.position)) + 1,
+        leagueMemberId: null,
+        fastestLap: '',
+        interval: '',
+      },
+    ])
+  }
+
+  function removePlaceRow(index: number) {
+    setDraft((prev) => {
+      const next = prev.filter((_, i) => i !== index)
+      return next.map((row, i) => ({ ...row, position: i + 1 }))
+    })
+  }
+
+  function availableDriversForRow(index: number): LeagueMember[] {
+    const selectedElsewhere = new Set(
+      draft
+        .filter((_, i) => i !== index)
+        .map((r) => r.leagueMemberId)
+        .filter((id): id is number => id != null),
+    )
+    return drivers.filter(
+      (d) => !selectedElsewhere.has(d.id) || draft[index]?.leagueMemberId === d.id,
+    )
+  }
+
   async function submitResults(e: FormEvent) {
     e.preventDefault()
     if (uploadingSessionId === null) return
+
+    const filled = draft.filter((row) => row.leagueMemberId != null)
+    if (filled.length === 0) {
+      setFeedback('Select at least one driver.')
+      return
+    }
+    const ids = filled.map((r) => r.leagueMemberId)
+    if (new Set(ids).size !== ids.length) {
+      setFeedback('Each driver can only appear once.')
+      return
+    }
+
     try {
       await uploadSessionResults(uploadingSessionId, {
-        entries: draft.map((row) => ({
-          leagueMemberId: row.leagueMemberId,
-          position: Number(row.position),
+        entries: filled.map((row) => ({
+          leagueMemberId: row.leagueMemberId as number,
+          position: row.position,
           fastestLap: row.fastestLap || undefined,
-          interval: row.interval || undefined,
+          interval: row.position === 1 ? undefined : row.interval || undefined,
         })),
       })
       setFeedback('Results uploaded.')
@@ -123,10 +209,6 @@ export function EventPage() {
     }
   }
 
-  function formatSessionType(type: string) {
-    return type.charAt(0) + type.slice(1).toLowerCase()
-  }
-
   return (
     <PageShell wide>
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
@@ -153,7 +235,9 @@ export function EventPage() {
           {feedback && <p className="mt-4 text-sm text-gb-pearl">{feedback}</p>}
 
           <div className="mt-10 space-y-6">
-            {event.sessions.map((session) => (
+            {event.sessions.map((session) => {
+              const lengthLabel = formatSessionLength(session.durationMinutes, session.lapCount)
+              return (
               <section key={session.id} className="overflow-hidden rounded-[14px] bg-gb-surface">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gb-border px-5 py-4">
                   <div>
@@ -162,6 +246,7 @@ export function EventPage() {
                     </h2>
                     <p className="mt-1 text-xs text-gb-stone">
                       {new Date(session.startsAt).toLocaleString()}
+                      {lengthLabel ? ` · ${lengthLabel}` : ''}
                     </p>
                   </div>
                   {isAuthenticated && isAdmin && (
@@ -188,11 +273,12 @@ export function EventPage() {
 
                 {session.hasResults && session.results.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] text-left text-sm">
+                    <table className="w-full min-w-[560px] text-left text-sm">
                       <thead>
                         <tr className="border-b border-gb-border bg-gb-elevated text-[13px] text-gb-stone">
                           <th className="px-5 py-2.5 font-medium">Pos</th>
                           <th className="px-5 py-2.5 font-medium">Driver</th>
+                          <th className="px-5 py-2.5 font-medium">Pts</th>
                           <th className="px-5 py-2.5 font-medium">Fastest</th>
                           <th className="px-5 py-2.5 font-medium">Interval</th>
                         </tr>
@@ -209,6 +295,9 @@ export function EventPage() {
                                 imageUrl={row.avatarUrl}
                                 nationality={row.nationality}
                               />
+                            </td>
+                            <td className="px-5 py-3 tabular-nums text-gb-muted">
+                              {pointsForPosition(row.position)}
                             </td>
                             <td className="px-5 py-3 font-mono text-gb-muted">
                               {row.fastestLap || '—'}
@@ -233,50 +322,79 @@ export function EventPage() {
                     className="space-y-3 border-t border-gb-border px-5 py-5"
                   >
                     <p className="text-sm text-gb-muted">
-                      Rank drivers, enter fastest lap, optional interval vs P1.
+                      Assign a driver to each finishing place. Empty places are skipped.
                     </p>
-                    {draft.map((row, index) => {
-                      const member = members.find((m) => m.id === row.leagueMemberId)
-                      return (
-                        <div
-                          key={row.leagueMemberId}
-                          className="grid gap-2 sm:grid-cols-[4rem_1fr_8rem_8rem] sm:items-center"
-                        >
-                          <input
-                            type="number"
-                            min={1}
-                            className="input-field"
-                            value={row.position}
-                            onChange={(e) =>
-                              updateDraft(index, { position: Number(e.target.value) })
-                            }
-                            required
-                          />
-                          <DriverIdentity
-                            name={member?.displayName ?? '?'}
-                            imageUrl={member?.avatarUrl}
-                            nationality={member?.nationality}
-                          />
-                          <input
-                            className="input-field"
-                            placeholder="1:23.456"
-                            value={row.fastestLap}
-                            onChange={(e) =>
-                              updateDraft(index, { fastestLap: e.target.value })
-                            }
-                          />
-                          <input
-                            className="input-field"
-                            placeholder={row.position === 1 ? '—' : '+0.500'}
-                            value={row.interval}
-                            onChange={(e) =>
-                              updateDraft(index, { interval: e.target.value })
-                            }
-                            disabled={row.position === 1}
-                          />
+                    <div className="overflow-x-auto">
+                      <div className="min-w-[640px] space-y-2">
+                        <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_8rem_8rem_auto] gap-2 text-[13px] text-gb-muted">
+                          <span>Pos</span>
+                          <span>Driver</span>
+                          <span>Pts</span>
+                          <span>Fastest</span>
+                          <span>Interval</span>
+                          <span />
                         </div>
-                      )
-                    })}
+                        {draft.map((row, index) => (
+                          <div
+                            key={row.position}
+                            className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem_8rem_8rem_auto] items-center gap-2"
+                          >
+                            <span className="text-lg font-medium tabular-nums text-gb-paper">
+                              P{row.position}
+                            </span>
+                            <select
+                              className="input-field"
+                              value={row.leagueMemberId ?? ''}
+                              onChange={(e) =>
+                                updateDraft(index, {
+                                  leagueMemberId: e.target.value
+                                    ? Number(e.target.value)
+                                    : null,
+                                })
+                              }
+                            >
+                              <option value="">—</option>
+                              {availableDriversForRow(index).map((d) => (
+                                <option key={d.id} value={d.id}>
+                                  {d.displayName}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="tabular-nums text-gb-muted">
+                              {pointsForPosition(row.position)}
+                            </span>
+                            <input
+                              className="input-field"
+                              placeholder="1:23.456"
+                              value={row.fastestLap}
+                              onChange={(e) =>
+                                updateDraft(index, { fastestLap: e.target.value })
+                              }
+                            />
+                            <input
+                              className="input-field"
+                              placeholder={row.position === 1 ? '—' : '+0.500'}
+                              value={row.interval}
+                              onChange={(e) =>
+                                updateDraft(index, { interval: e.target.value })
+                              }
+                              disabled={row.position === 1}
+                            />
+                            <button
+                              type="button"
+                              className="text-sm text-gb-muted hover:text-gb-pearl"
+                              onClick={() => removePlaceRow(index)}
+                              disabled={draft.length <= 1}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <button type="button" className="btn-secondary px-3 py-1.5" onClick={addPlaceRow}>
+                      Add place
+                    </button>
                     <div className="flex gap-3">
                       <button type="submit" className="btn-primary">
                         Save results
@@ -292,7 +410,8 @@ export function EventPage() {
                   </form>
                 )}
               </section>
-            ))}
+              )
+            })}
           </div>
         </>
       )}

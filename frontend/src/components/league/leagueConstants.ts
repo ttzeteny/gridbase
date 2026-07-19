@@ -56,6 +56,19 @@ export function formatSessionType(type: string): string {
   return SESSION_TYPES.find((t) => t.value === type)?.label ?? type
 }
 
+export function formatSessionLength(
+  durationMinutes: number | null | undefined,
+  lapCount: number | null | undefined,
+): string | null {
+  if (lapCount != null && lapCount > 0) {
+    return `${lapCount} lap${lapCount === 1 ? '' : 's'}`
+  }
+  if (durationMinutes != null && durationMinutes > 0) {
+    return `${durationMinutes} min`
+  }
+  return null
+}
+
 export function formatSessionTime(iso: string | null | undefined): string {
   if (!iso) return ''
   const date = new Date(iso)

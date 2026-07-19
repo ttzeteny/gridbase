@@ -125,3 +125,33 @@ export async function addGuest(
     body: { displayName, nationality },
   })
 }
+
+export interface PointAllocation {
+  position: number
+  points: number
+}
+
+export interface LeagueScoring {
+  leagueId: number
+  fastestLapBonus: number | null
+  allocations: PointAllocation[]
+}
+
+export interface LeagueScoringPayload {
+  fastestLapBonus?: number | null
+  allocations: PointAllocation[]
+}
+
+export async function getLeagueScoring(leagueId: number): Promise<LeagueScoring> {
+  return apiClient<LeagueScoring>(`/api/leagues/${leagueId}/scoring`, { auth: 'optional' })
+}
+
+export async function updateLeagueScoring(
+  leagueId: number,
+  payload: LeagueScoringPayload,
+): Promise<LeagueScoring> {
+  return apiClient<LeagueScoring>(`/api/leagues/${leagueId}/scoring`, {
+    method: 'PUT',
+    body: payload,
+  })
+}
