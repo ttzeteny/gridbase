@@ -1,11 +1,9 @@
 services:
   - type: web
     name: gridbase-api
-    runtime: java
+    runtime: docker
     plan: free
     rootDir: backend
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/backend-0.0.1-SNAPSHOT.jar
     healthCheckPath: /api/health
     envVars:
       - key: DB_URL
