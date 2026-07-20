@@ -1,3 +1,4 @@
+import { apiPath } from '../utils/apiBase'
 import { clearAuth, getToken } from '../utils/tokenStorage'
 
 export class ApiError extends Error {
@@ -50,7 +51,7 @@ export async function apiClient<T>(path: string, options: RequestOptions = {}): 
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiPath(path), {
     method,
     headers,
     body: body === undefined || body === null

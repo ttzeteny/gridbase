@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { assetUrl } from '../../utils/apiBase'
 import { LeagueTypeBadge } from './LeagueTypeBadge'
 import type { League } from '../../services/leagueService'
 
@@ -20,12 +21,14 @@ export function LeagueCover({ league, to, action, compact = false }: LeagueCover
     </h3>
   )
 
+  const coverUrl = assetUrl(league.imageUrl)
+
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-gb-surface transition hover:bg-gb-elevated">
       <div className="relative aspect-video w-full overflow-hidden bg-gb-elevated">
-        {league.imageUrl ? (
+        {coverUrl ? (
           <img
-            src={league.imageUrl}
+            src={coverUrl}
             alt=""
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />

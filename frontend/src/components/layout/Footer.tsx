@@ -14,29 +14,36 @@ export function Footer() {
             Race control for leagues, grids, and session results.
           </p>
         </div>
-        <div className="flex flex-wrap gap-6 text-sm text-gb-muted">
-          <Link to="/leagues" className="transition hover:text-gb-paper">
-            Discover
-          </Link>
-          {isAuthenticated ? (
-            <>
-              <Link to="/dashboard" className="transition hover:text-gb-paper">
-                Dashboard
-              </Link>
-              <Link to="/messages" className="transition hover:text-gb-paper">
-                Messages
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/register" className="transition hover:text-gb-paper">
-                Sign up
-              </Link>
-              <Link to="/login" className="transition hover:text-gb-paper">
-                Log in
-              </Link>
-            </>
-          )}
+        <div className="flex flex-col items-start gap-4 sm:items-end">
+          <div className="flex flex-wrap gap-6 text-sm text-gb-muted">
+            <Link to="/leagues" className="transition hover:text-gb-paper">
+              Discover
+            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to="/dashboard" className="transition hover:text-gb-paper">
+                  Dashboard
+                </Link>
+                <Link to="/messages" className="transition hover:text-gb-paper">
+                  Messages
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/register" className="transition hover:text-gb-paper">
+                  Sign up
+                </Link>
+                <Link to="/login" className="transition hover:text-gb-paper">
+                  Log in
+                </Link>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-6 text-sm text-gb-stone">
+            <Link to="/privacy" className="transition hover:text-gb-muted">
+              Privacy
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

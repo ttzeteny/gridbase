@@ -155,6 +155,14 @@ export function RegisterPage() {
             )}
           </label>
 
+          <p className="text-sm text-gb-muted">
+            By creating an account, you acknowledge that you have read and understood our{' '}
+            <Link to="/privacy" className="text-link">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
           <button
             type="submit"
             disabled={isSubmitting}

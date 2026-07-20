@@ -18,6 +18,7 @@ import { CreateLeaguePage } from './pages/CreateLeaguePage'
 import { LeagueDetailPage } from './pages/LeagueDetailPage'
 import { MessagesPage } from './pages/MessagesPage'
 import { EventPage } from './pages/EventPage'
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage'
 
 function LegacyAdminRedirect() {
   const { leagueId } = useParams()
@@ -61,6 +62,7 @@ function App() {
                 }
               />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route
                 path="/forgot-password"
                 element={

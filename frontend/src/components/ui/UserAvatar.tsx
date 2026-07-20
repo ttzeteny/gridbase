@@ -1,3 +1,5 @@
+import { assetUrl } from '../../utils/apiBase'
+
 interface UserAvatarProps {
   name: string
   imageUrl?: string | null
@@ -14,10 +16,12 @@ const sizeClasses = {
 export function UserAvatar({ name, imageUrl, size = 'sm', className = '' }: UserAvatarProps) {
   const initial = (name.trim()[0] ?? '?').toUpperCase()
 
-  if (imageUrl) {
+  const resolvedUrl = assetUrl(imageUrl)
+
+  if (resolvedUrl) {
     return (
       <img
-        src={imageUrl}
+        src={resolvedUrl}
         alt=""
         className={`inline-block shrink-0 rounded-full object-cover ${sizeClasses[size]} ${className}`}
       />

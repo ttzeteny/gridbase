@@ -13,6 +13,7 @@ import {
 } from '../components/league/SeasonManagePanel'
 import { EventsModule } from '../components/league/EventsModule'
 import { useAuth } from '../context/AuthContext'
+import { assetUrl } from '../utils/apiBase'
 import { useToast } from '../components/ui/Toast'
 import { ApiError } from '../services/apiClient'
 import {
@@ -142,6 +143,8 @@ export function LeagueDetailPage() {
     }
   }
 
+  const coverUrl = league ? assetUrl(league.imageUrl) : undefined
+
   return (
     <PageShell wide>
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
@@ -155,9 +158,9 @@ export function LeagueDetailPage() {
         <div className="space-y-8">
           <section className="grid gap-6 sm:grid-cols-[minmax(0,22rem)_1fr] sm:items-start">
             <div className="aspect-video overflow-hidden rounded-[14px] bg-gb-elevated">
-              {league.imageUrl ? (
+              {coverUrl ? (
                 <img
-                  src={league.imageUrl}
+                  src={coverUrl}
                   alt=""
                   className="h-full w-full object-cover"
                 />

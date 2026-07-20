@@ -1,5 +1,6 @@
 import { Navigate, Link } from 'react-router-dom'
 import { HowItWorks } from '../components/landing/HowItWorks'
+import { AboutTheProject } from '../components/landing/AboutTheProject'
 import { Navbar } from '../components/layout/Navbar'
 import { Footer } from '../components/layout/Footer'
 import { useAuth } from '../context/AuthContext'
@@ -56,6 +57,7 @@ export function LandingPage() {
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-10 sm:pb-16">
         <HowItWorks />
+        <AboutTheProject />
       </main>
 
       <Footer />
