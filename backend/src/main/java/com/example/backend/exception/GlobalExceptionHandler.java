@@ -53,24 +53,6 @@ public class GlobalExceptionHandler {
                 .build());
     }
 
-    @ExceptionHandler(EmailNotVerifiedException.class)
-    public ResponseEntity<ErrorResponse> handleEmailNotVerified(EmailNotVerifiedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.builder()
-                .status(HttpStatus.FORBIDDEN.value())
-                .message(ex.getMessage())
-                .timestamp(LocalDateTime.now())
-                .build());
-    }
-
-    @ExceptionHandler(InvalidTokenException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex) {
-        return ResponseEntity.badRequest().body(ErrorResponse.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
-                .message(ex.getMessage())
-                .timestamp(LocalDateTime.now())
-                .build());
-    }
-
     @ExceptionHandler({ForbiddenException.class, AccessDeniedException.class, SecurityException.class})
     public ResponseEntity<ErrorResponse> handleForbidden(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.builder()

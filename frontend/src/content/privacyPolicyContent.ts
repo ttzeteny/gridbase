@@ -52,7 +52,6 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       'Authenticate you and maintain your session.',
       'Display your profile to other users within leagues and related features.',
       'Manage league memberships, applications, calendars, results, and standings.',
-      'Send transactional emails such as email verification and password reset links.',
       'Deliver in-app notifications and league messages.',
       'Protect the platform against fraud, unauthorized access, and misuse.',
       'We do not use your personal data for third-party advertising or sell your data.',
@@ -64,7 +63,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     body: [
       'Your data is stored in a PostgreSQL database and, where applicable, as files on our servers (for example, uploaded avatars and league images).',
       'We retain account and profile data for as long as your account is active. If you delete your account or request erasure, we will delete or anonymize your personal data unless we must retain it for legal, security, or dispute-resolution purposes.',
-      'Authentication tokens expire after 24 hours. Email verification and password reset tokens are short-lived and removed after use or expiry.',
+      'Authentication tokens expire after 24 hours.',
       'Server logs are retained only as long as needed for security and operational purposes.',
     ],
   },
@@ -72,7 +71,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     id: 'third-parties',
     title: 'Third parties and processors',
     body: [
-      'We use infrastructure and service providers to host GridBase, store data, and send email (for example, an SMTP provider configured in our environment). These providers process data on our instructions and only as needed to deliver the service.',
+      'We use infrastructure and service providers to host GridBase and store data. These providers process data on our instructions and only as needed to deliver the service.',
       'League administrators may see your username, profile details, and league-related activity within leagues you join. Other members may see information you share through public league features.',
       'If a league includes an external link (such as a Discord invite URL), that third-party service has its own privacy practices. We do not control how external sites handle your data.',
       'We do not share your personal data with advertisers or data brokers.',
