@@ -12,7 +12,7 @@ import {
 } from '../../services/leagueService'
 import { formatLeagueType } from './leagueConstants'
 import { LeagueTypeSelect } from './LeagueTypeSelect'
-import { assetUrl } from '../../utils/apiBase'
+import { LeagueCoverImage } from '../ui/LeagueCoverImage'
 
 interface OverviewModuleProps {
   league: League
@@ -41,7 +41,6 @@ export function OverviewModule({
   const [isPublic, setIsPublic] = useState(league.isPublic)
   const [saving, setSaving] = useState(false)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
-  const coverUrl = assetUrl(league.imageUrl)
 
   useEffect(() => {
     setName(league.name)
@@ -178,13 +177,10 @@ export function OverviewModule({
             </label>
             <div>
               <label className="mb-1.5 block text-sm text-gb-muted">Cover image (16:9)</label>
-              {coverUrl && (
-                <img
-                  src={coverUrl}
-                  alt=""
-                  className="mb-3 aspect-video w-full max-w-md rounded-[14px] object-cover"
-                />
-              )}
+              <LeagueCoverImage
+                imageUrl={league.imageUrl}
+                className="mb-3 aspect-video w-full max-w-md rounded-[14px] object-cover"
+              />
               <input
                 type="file"
                 accept="image/*"

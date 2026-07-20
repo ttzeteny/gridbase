@@ -13,7 +13,7 @@ import {
 } from '../components/league/SeasonManagePanel'
 import { EventsModule } from '../components/league/EventsModule'
 import { useAuth } from '../context/AuthContext'
-import { assetUrl } from '../utils/apiBase'
+import { LeagueCoverImage } from '../components/ui/LeagueCoverImage'
 import { useToast } from '../components/ui/Toast'
 import { ApiError } from '../services/apiClient'
 import {
@@ -143,8 +143,6 @@ export function LeagueDetailPage() {
     }
   }
 
-  const coverUrl = league ? assetUrl(league.imageUrl) : undefined
-
   return (
     <PageShell wide>
       {loading && <p className="text-sm text-gb-muted">Loading...</p>}
@@ -158,19 +156,10 @@ export function LeagueDetailPage() {
         <div className="space-y-8">
           <section className="grid gap-6 sm:grid-cols-[minmax(0,22rem)_1fr] sm:items-start">
             <div className="aspect-video overflow-hidden rounded-[14px] bg-gb-elevated">
-              {coverUrl ? (
-                <img
-                  src={coverUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gb-elevated">
-                  <p className="text-6xl font-medium text-gb-stone">
-                    {league.name[0]?.toUpperCase()}
-                  </p>
-                </div>
-              )}
+              <LeagueCoverImage
+                imageUrl={league.imageUrl}
+                className="h-full w-full object-cover"
+              />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
