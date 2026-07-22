@@ -73,7 +73,7 @@ I still reviewed every change, ran builds locally, and tested on the live deploy
 | **Cold starts** | The free Render backend spins down after idle time. The first request after a pause can take 30–60 seconds. |
 | **Schema migrations** | Hibernate `ddl-auto=update` applies schema changes automatically. Fine for a learning project; not ideal for a large production database. |
 | **No custom domain** | The app runs on default Vercel and Render URLs for now. |
-| **No outbound email on Render Free** | Free web services block SMTP ports `25`, `465`, and `587`. Gmail SMTP works locally but hangs/times out on Render Free. Email verification / password reset live on the `email-auth` branch; production needs a paid Render plan or an HTTPS email API (Resend, Brevo, Gmail API, etc.). |
+| **No outbound email on Render Free** | Free web services block SMTP ports `25`, `465`, and `587`. Gmail SMTP works locally but hangs/times out on Render Free. Email verification / password reset live on the `email-auth-smtp` branch; production needs a paid Render plan or an HTTPS email API (Resend, Brevo, Gmail API, etc.). |
 
 ---
 
