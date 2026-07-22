@@ -40,6 +40,38 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   return response
 }
 
+export async function verifyEmail(token: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/verify-email', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  })
+}
+
+export async function resendVerification(email: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/resend-verification', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
+}
+
+export async function forgotPassword(email: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<MessageResponse> {
+  return apiClient<MessageResponse>('/api/auth/reset-password', {
+    method: 'POST',
+    body: { token, newPassword },
+    auth: false,
+  })
+}
+
 export async function getMe(): Promise<StoredUser> {
   return apiClient<StoredUser>('/api/auth/me')
 }

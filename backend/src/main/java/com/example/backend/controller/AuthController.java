@@ -1,7 +1,11 @@
 package com.example.backend.controller;
 
+import com.example.backend.dto.request.ForgotPasswordRequest;
 import com.example.backend.dto.request.LoginRequest;
+import com.example.backend.dto.request.ResetPasswordRequest;
+import com.example.backend.dto.request.ResendVerificationRequest;
 import com.example.backend.dto.request.UserRegisterRequest;
+import com.example.backend.dto.request.VerifyEmailRequest;
 import com.example.backend.dto.response.AuthResponse;
 import com.example.backend.dto.response.MessageResponse;
 import com.example.backend.dto.response.UserResponse;
@@ -33,9 +37,10 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<MessageResponse> register(@Valid @RequestBody UserRegisterRequest request) {
-        authService.register(request);
+        AuthService.RegistrationResult result = authService.register(request);
+        authService.sendVerificationEmail(result.user(), result.rawVerificationToken());
         return ResponseEntity.status(HttpStatus.CREATED).body(MessageResponse.builder()
-                .message("Account created. You can log in now.")
+                .message("Account created. Check your email to verify your account.")
                 .build());
     }
 
@@ -46,8 +51,42 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(email, request.getPassword()));
 
         User user = userDetailsService.loadUserEntityByEmail(authentication.getName());
+        authService.assertEmailVerified(user);
 
         return ResponseEntity.ok(toAuthResponse(user));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<MessageResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        authService.verifyEmail(request);
+        return ResponseEntity.ok(MessageResponse.builder()
+                .message("Email verified. You can log in now.")
+                .build());
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<MessageResponse> resendVerification(
+            @Valid @RequestBody ResendVerificationRequest request) {
+        authService.resendVerification(request);
+        return ResponseEntity.ok(MessageResponse.builder()
+                .message("If an account needs verification, a new email has been sent.")
+                .build());
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request);
+        return ResponseEntity.ok(MessageResponse.builder()
+                .message("If an account exists for that email, a reset link has been sent.")
+                .build());
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.ok(MessageResponse.builder()
+                .message("Password updated. You can log in now.")
+                .build());
     }
 
     @GetMapping("/me")

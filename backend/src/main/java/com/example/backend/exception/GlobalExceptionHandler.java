@@ -53,10 +53,24 @@ public class GlobalExceptionHandler {
                 .build());
     }
 
-    @ExceptionHandler({ForbiddenException.class, AccessDeniedException.class, SecurityException.class})
+    @ExceptionHandler({
+            ForbiddenException.class,
+            EmailNotVerifiedException.class,
+            AccessDeniedException.class,
+            SecurityException.class
+    })
     public ResponseEntity<ErrorResponse> handleForbidden(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.builder()
                 .status(HttpStatus.FORBIDDEN.value())
+                .message(ex.getMessage())
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
+    @ExceptionHandler(MailDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleMailDelivery(MailDeliveryException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ErrorResponse.builder()
+                .status(HttpStatus.SERVICE_UNAVAILABLE.value())
                 .message(ex.getMessage())
                 .timestamp(LocalDateTime.now())
                 .build());

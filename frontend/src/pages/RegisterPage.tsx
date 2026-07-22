@@ -50,11 +50,12 @@ export function RegisterPage() {
         <div className="mx-auto flex max-w-md flex-col px-5 py-16">
           <p className="section-label">Account</p>
           <h1 className="mt-3 text-[36px] font-medium leading-[1.13] tracking-[-0.01em] text-gb-paper">
-            Account created
+            Check your email
           </h1>
           <p className="mt-3 text-base text-gb-pearl">
-            Your account is ready. Log in with{' '}
-            <span className="text-gb-paper">{registeredEmail}</span> and your password.
+            We sent a verification link to{' '}
+            <span className="text-gb-paper">{registeredEmail}</span>. Verify your
+            email before logging in.
           </p>
           <Link to="/login" className="btn-primary mt-10 inline-flex w-full justify-center">
             Go to log in
