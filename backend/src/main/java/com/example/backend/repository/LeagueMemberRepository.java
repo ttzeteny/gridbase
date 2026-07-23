@@ -16,6 +16,8 @@ public interface LeagueMemberRepository extends JpaRepository<LeagueMember, Long
 
     List<LeagueMember> findByUserIdAndStatus(Long userId, MemberStatus status);
 
+    List<LeagueMember> findByUserId(Long userId);
+
     List<LeagueMember> findByLeagueIdAndIsAdminTrueAndStatus(Long leagueId, MemberStatus status);
 
     void deleteByLeagueId(Long leagueId);

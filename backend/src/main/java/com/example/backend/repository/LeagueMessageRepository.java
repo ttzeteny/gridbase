@@ -18,4 +18,6 @@ public interface LeagueMessageRepository extends JpaRepository<LeagueMessage, Lo
     void deleteByRelatedMembershipId(Long membershipId);
 
     void deleteByLeagueId(Long leagueId);
+
+    void deleteByToUserIdOrFromUserId(Long toUserId, Long fromUserId);
 }
