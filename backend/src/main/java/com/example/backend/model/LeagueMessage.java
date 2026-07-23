@@ -26,7 +26,7 @@ public class LeagueMessage {
     private League league;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "from_user_id", nullable = false)
+    @JoinColumn(name = "from_user_id")
     private User fromUser;
 
     @ManyToOne(fetch = FetchType.LAZY)

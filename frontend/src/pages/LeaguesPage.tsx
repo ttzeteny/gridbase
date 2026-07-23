@@ -7,6 +7,7 @@ import { LeagueCover } from '../components/ui/LeagueCover'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../services/apiClient'
 import { getPublicLeagues, joinLeague, type League } from '../services/leagueService'
+import { notifyMessagesChanged } from '../services/messageService'
 
 type JoinFeedback = { type: 'success' | 'error'; message: string }
 
@@ -50,8 +51,12 @@ export function LeaguesPage() {
       return next
     })
     try {
-      const message = await joinLeague(leagueId)
-      setJoinFeedback((prev) => ({ ...prev, [leagueId]: { type: 'success', message } }))
+      await joinLeague(leagueId)
+      setJoinFeedback((prev) => ({
+        ...prev,
+        [leagueId]: { type: 'success', message: 'Application sent' },
+      }))
+      notifyMessagesChanged()
     } catch (err) {
       setJoinFeedback((prev) => ({
         ...prev,

@@ -1,6 +1,7 @@
 package com.example.backend.controller;
 
 import com.example.backend.dto.response.LeagueMessageResponse;
+import com.example.backend.dto.response.UnreadCountResponse;
 import com.example.backend.security.SecurityUtils;
 import com.example.backend.service.LeagueMessageService;
 import com.example.backend.service.UserService;
@@ -28,6 +29,12 @@ public class MessageController {
                 .map(LeagueMessageResponse::fromEntity)
                 .toList();
         return ResponseEntity.ok(messages);
+    }
+
+    @GetMapping("/unread-count")
+    public ResponseEntity<UnreadCountResponse> getUnreadCount() {
+        return ResponseEntity.ok(new UnreadCountResponse(
+                leagueMessageService.countUnread(getCurrentUserId())));
     }
 
     @PostMapping("/{messageId}/read")

@@ -23,6 +23,10 @@ public class LeagueMessageService {
         return leagueMessageRepository.findByToUserIdOrderByCreatedAtDesc(userId);
     }
 
+    public long countUnread(Long userId) {
+        return leagueMessageRepository.countByToUserIdAndStatus(userId, MessageStatus.UNREAD);
+    }
+
     @Transactional
     public LeagueMessage markRead(Long userId, Long messageId) {
         LeagueMessage message = getOwnedMessage(userId, messageId);

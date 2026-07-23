@@ -22,15 +22,16 @@ public class LeagueMessageResponse {
     private LocalDateTime createdAt;
 
     public static LeagueMessageResponse fromEntity(LeagueMessage message) {
+        boolean systemSender = message.getFromUser() == null;
         return LeagueMessageResponse.builder()
                 .id(message.getId())
                 .type(message.getType().name())
                 .status(message.getStatus().name())
                 .leagueId(message.getLeague().getId())
                 .leagueName(message.getLeague().getName())
-                .fromUserId(message.getFromUser().getId())
-                .fromUsername(message.getFromUser().getUsername())
-                .fromAvatarUrl(message.getFromUser().getAvatarUrl())
+                .fromUserId(systemSender ? null : message.getFromUser().getId())
+                .fromUsername(systemSender ? "GridBase" : message.getFromUser().getUsername())
+                .fromAvatarUrl(systemSender ? null : message.getFromUser().getAvatarUrl())
                 .toUserId(message.getToUser().getId())
                 .relatedMembershipId(message.getRelatedMembership() != null
                         ? message.getRelatedMembership().getId()
