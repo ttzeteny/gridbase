@@ -49,4 +49,10 @@ public class UserController {
         return ResponseEntity.ok(UserResponse.fromEntity(
                 userService.removeAvatar(getCurrentUserId())));
     }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMe() {
+        userService.deleteAccount(getCurrentUserId());
+        return ResponseEntity.noContent().build();
+    }
 }

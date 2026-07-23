@@ -5,18 +5,21 @@ import { SectionHeader } from '../components/ui/SectionHeader'
 import { UserAvatar } from '../components/ui/UserAvatar'
 import { CountryFlag } from '../components/ui/CountryFlag'
 import { NationalitySelect } from '../components/ui/NationalitySelect'
+import { useConfirm } from '../components/ui/ConfirmDialog'
 import { getCountryName } from '../data/countries'
 import { ApiError } from '../services/apiClient'
-import { removeAvatar, updateProfile, uploadAvatar } from '../services/userService'
+import { deleteAccount, removeAvatar, updateProfile, uploadAvatar } from '../services/userService'
 
 export function ProfilePage() {
-  const { user, setUser } = useAuth()
+  const { user, setUser, logout } = useAuth()
+  const confirm = useConfirm()
   const [username, setUsername] = useState(user?.username ?? '')
   const [nationality, setNationality] = useState(user?.nationality ?? '')
   const [feedback, setFeedback] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [removingAvatar, setRemovingAvatar] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   async function handleSave(e: FormEvent) {
     e.preventDefault()
@@ -60,6 +63,28 @@ export function ProfilePage() {
       setError(err instanceof ApiError ? err.message : 'Could not remove photo.')
     } finally {
       setRemovingAvatar(false)
+    }
+  }
+
+  async function handleDeleteAccount() {
+    const ok = await confirm({
+      title: 'Delete account?',
+      message:
+        'This permanently deletes your account, removes you from every league you joined, and deletes any leagues you own (including their seasons, events, and results). This cannot be undone.',
+      confirmLabel: 'Delete account',
+      destructive: true,
+    })
+    if (!ok) return
+
+    setDeleting(true)
+    setError(null)
+    setFeedback(null)
+    try {
+      await deleteAccount()
+      logout()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not delete account.')
+      setDeleting(false)
     }
   }
 
@@ -145,11 +170,27 @@ export function ProfilePage() {
             <NationalitySelect value={nationality} onChange={setNationality} />
           </div>
           {feedback && <p className="text-sm text-gb-pearl">{feedback}</p>}
-          {error && <p className="text-sm text-gb-signal">{error}</p>}
-          <button type="submit" disabled={saving} className="btn-primary disabled:opacity-50">
+          <button type="submit" disabled={saving || deleting} className="btn-primary disabled:opacity-50">
             {saving ? 'Saving...' : 'Save profile'}
           </button>
         </form>
+
+        {error && <p className="text-sm text-gb-signal">{error}</p>}
+
+        <div className="space-y-3 border-t border-gb-border pt-6">
+          <h2 className="text-sm font-medium text-gb-paper">Danger zone</h2>
+          <p className="text-sm text-gb-muted">
+            Deleting your account removes your profile, memberships, and any leagues you own.
+          </p>
+          <button
+            type="button"
+            className="btn-danger-outline disabled:opacity-50"
+            onClick={handleDeleteAccount}
+            disabled={deleting}
+          >
+            {deleting ? 'Deleting...' : 'Delete account'}
+          </button>
+        </div>
       </div>
     </PageShell>
   )

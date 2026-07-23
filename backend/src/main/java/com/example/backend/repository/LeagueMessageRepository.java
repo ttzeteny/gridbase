@@ -9,6 +9,8 @@ import java.util.List;
 public interface LeagueMessageRepository extends JpaRepository<LeagueMessage, Long> {
     List<LeagueMessage> findByToUserIdOrderByCreatedAtDesc(Long toUserId);
 
+    long countByToUserIdAndStatus(Long toUserId, MessageStatus status);
+
     List<LeagueMessage> findByRelatedMembershipId(Long membershipId);
 
     List<LeagueMessage> findByRelatedMembershipIdAndStatusIn(Long membershipId, List<MessageStatus> statuses);
@@ -16,4 +18,6 @@ public interface LeagueMessageRepository extends JpaRepository<LeagueMessage, Lo
     void deleteByRelatedMembershipId(Long membershipId);
 
     void deleteByLeagueId(Long leagueId);
+
+    void deleteByToUserIdOrFromUserId(Long toUserId, Long fromUserId);
 }

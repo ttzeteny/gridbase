@@ -46,3 +46,7 @@ export async function removeAvatar(): Promise<StoredUser> {
   setStoredUser(user)
   return user
 }
+
+export async function deleteAccount(): Promise<void> {
+  await apiClient<void>('/api/users/me', { method: 'DELETE' })
+}

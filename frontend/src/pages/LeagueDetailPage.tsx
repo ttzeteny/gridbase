@@ -24,6 +24,7 @@ import {
   type League,
   type LeagueMember,
 } from '../services/leagueService'
+import { notifyMessagesChanged } from '../services/messageService'
 import { getEvents, getSeasons, type EventDetail, type Season } from '../services/eventService'
 
 export function LeagueDetailPage() {
@@ -135,7 +136,9 @@ export function LeagueDetailPage() {
     }
     setJoining(true)
     try {
-      toast(await joinLeague(id), 'success')
+      await joinLeague(id)
+      toast('Application sent', 'success')
+      notifyMessagesChanged()
     } catch (err) {
       toast(err instanceof ApiError ? err.message : 'Could not apply.', 'error')
     } finally {

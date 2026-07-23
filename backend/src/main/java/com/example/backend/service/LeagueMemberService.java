@@ -34,7 +34,26 @@ public class LeagueMemberService {
 
         Optional<LeagueMember> existingMember = leagueMemberRepository.findByUserIdAndLeagueId(userId, leagueId);
         if (existingMember.isPresent()) {
-            throw new ConflictException("You have already requested to join or already have been accepted");
+            MemberStatus status = existingMember.get().getStatus();
+            if (status == MemberStatus.APPROVED || status == MemberStatus.PENDING || status == MemberStatus.INVITED) {
+                throw new ConflictException("You have already requested to join or already have been accepted");
+            }
+            if (status == MemberStatus.BANNED) {
+                throw new ForbiddenException("You are banned from this league");
+            }
+
+            // REJECTED (or any other non-active status): allow reapply on the same membership row
+            LeagueMember membership = existingMember.get();
+            membership.setStatus(MemberStatus.PENDING);
+            membership.setDisplayName(null);
+            membership.setNationality(user.getNationality());
+            membership.setAdmin(false);
+            membership.setDriver(true);
+            membership.setGuest(false);
+            LeagueMember saved = leagueMemberRepository.save(membership);
+            notifyAdminsOfApplication(user, league, saved);
+            createSystemMessage(user, league, saved, MessageType.APPLICATION_SENT);
+            return saved;
         }
 
         LeagueMember newMember = LeagueMember.builder()
@@ -49,6 +68,7 @@ public class LeagueMemberService {
 
         LeagueMember saved = leagueMemberRepository.save(newMember);
         notifyAdminsOfApplication(user, league, saved);
+        createSystemMessage(user, league, saved, MessageType.APPLICATION_SENT);
         return saved;
     }
 
@@ -127,6 +147,13 @@ public class LeagueMemberService {
         membership.setStatus(MemberStatus.APPROVED);
         leagueMemberRepository.save(membership);
         closeApplicationMessages(membership, MessageStatus.ACCEPTED);
+        if (membership.getUser() != null) {
+            createSystemMessage(
+                    membership.getUser(),
+                    membership.getLeague(),
+                    membership,
+                    MessageType.APPLICATION_APPROVED);
+        }
     }
 
     @Transactional
@@ -141,6 +168,13 @@ public class LeagueMemberService {
         membership.setStatus(MemberStatus.REJECTED);
         leagueMemberRepository.save(membership);
         closeApplicationMessages(membership, MessageStatus.DECLINED);
+        if (membership.getUser() != null) {
+            createSystemMessage(
+                    membership.getUser(),
+                    membership.getLeague(),
+                    membership,
+                    MessageType.APPLICATION_REJECTED);
+        }
     }
 
     @Transactional
@@ -232,6 +266,18 @@ public class LeagueMemberService {
                 .league(league)
                 .fromUser(admin)
                 .toUser(invitee)
+                .relatedMembership(membership)
+                .status(MessageStatus.UNREAD)
+                .build();
+        leagueMessageRepository.save(message);
+    }
+
+    private void createSystemMessage(User recipient, League league, LeagueMember membership, MessageType type) {
+        LeagueMessage message = LeagueMessage.builder()
+                .type(type)
+                .league(league)
+                .fromUser(null)
+                .toUser(recipient)
                 .relatedMembership(membership)
                 .status(MessageStatus.UNREAD)
                 .build();

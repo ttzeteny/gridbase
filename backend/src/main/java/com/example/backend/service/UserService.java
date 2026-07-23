@@ -5,7 +5,14 @@ import com.example.backend.dto.request.UserUpdateRequest;
 import com.example.backend.exception.EmailAlreadyInUseException;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.exception.UsernameAlreadyInUseException;
+import com.example.backend.model.League;
+import com.example.backend.model.LeagueMember;
+import com.example.backend.model.SessionResultSet;
 import com.example.backend.model.User;
+import com.example.backend.repository.LeagueMemberRepository;
+import com.example.backend.repository.LeagueMessageRepository;
+import com.example.backend.repository.LeagueRepository;
+import com.example.backend.repository.SessionResultSetRepository;
 import com.example.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -22,6 +30,11 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
+    private final CascadeDeletionService cascadeDeletionService;
+    private final LeagueRepository leagueRepository;
+    private final LeagueMemberRepository leagueMemberRepository;
+    private final LeagueMessageRepository leagueMessageRepository;
+    private final SessionResultSetRepository sessionResultSetRepository;
 
     public User createUser(UserRegisterRequest request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -107,5 +120,37 @@ public class UserService {
         User saved = userRepository.save(user);
         fileStorageService.deleteIfExists(previousUrl);
         return saved;
+    }
+
+    @Transactional
+    public void deleteAccount(Long userId) {
+        User user = getUserById(userId);
+
+        for (League league : new ArrayList<>(leagueRepository.findByOwnerId(userId))) {
+            cascadeDeletionService.deleteLeague(league);
+        }
+
+        for (LeagueMember member : new ArrayList<>(leagueMemberRepository.findByUserId(userId))) {
+            cascadeDeletionService.deleteMember(member);
+        }
+
+        for (SessionResultSet resultSet : sessionResultSetRepository.findByUploadedById(userId)) {
+            User leagueOwner = resultSet.getSession()
+                    .getEvent()
+                    .getSeason()
+                    .getLeague()
+                    .getOwner();
+            resultSet.setUploadedBy(leagueOwner);
+            sessionResultSetRepository.save(resultSet);
+        }
+        sessionResultSetRepository.flush();
+
+        leagueMessageRepository.deleteByToUserIdOrFromUserId(userId, userId);
+        leagueMessageRepository.flush();
+
+        String avatarUrl = user.getAvatarUrl();
+        userRepository.delete(user);
+        userRepository.flush();
+        fileStorageService.deleteIfExists(avatarUrl);
     }
 }

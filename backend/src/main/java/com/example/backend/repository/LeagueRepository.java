@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface LeagueRepository extends JpaRepository<League, Long> {
     List<League> findByIsPublicTrue();
+
+    List<League> findByOwnerId(Long ownerId);
 }

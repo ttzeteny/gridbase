@@ -10,6 +10,7 @@ import {
   dismissMessage,
   getMessages,
   markMessageRead,
+  notifyMessagesChanged,
   type LeagueMessage,
 } from '../services/messageService'
 
@@ -36,6 +37,7 @@ export function MessagesPage() {
     try {
       await fn()
       await reload()
+      notifyMessagesChanged()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Action failed.')
     } finally {
@@ -70,6 +72,9 @@ export function MessagesPage() {
           const open = msg.status === 'UNREAD' || msg.status === 'READ'
           const isInvite = msg.type === 'LEAGUE_INVITE'
           const isApplication = msg.type === 'JOIN_APPLICATION'
+          const isApplicationSent = msg.type === 'APPLICATION_SENT'
+          const isApplicationApproved = msg.type === 'APPLICATION_APPROVED'
+          const isApplicationRejected = msg.type === 'APPLICATION_REJECTED'
 
           return (
             <li key={msg.id} className="px-5 py-4">
@@ -91,6 +96,32 @@ export function MessagesPage() {
                         <Link to={`/leagues/${msg.leagueId}`} className="text-link">
                           {msg.leagueName}
                         </Link>
+                      </>
+                    )}
+                    {isApplicationSent && (
+                      <>
+                        Application sent to{' '}
+                        <Link to={`/leagues/${msg.leagueId}`} className="text-link">
+                          {msg.leagueName}
+                        </Link>
+                      </>
+                    )}
+                    {isApplicationApproved && (
+                      <>
+                        Your application to{' '}
+                        <Link to={`/leagues/${msg.leagueId}`} className="text-link">
+                          {msg.leagueName}
+                        </Link>{' '}
+                        was approved
+                      </>
+                    )}
+                    {isApplicationRejected && (
+                      <>
+                        Your application to{' '}
+                        <Link to={`/leagues/${msg.leagueId}`} className="text-link">
+                          {msg.leagueName}
+                        </Link>{' '}
+                        was denied
                       </>
                     )}
                   </p>
